@@ -1,0 +1,22 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../config/database.php';
+require __DIR__.'/../models/Tienda.php';
+require __DIR__.'/../models/Titulo.php';
+if (getenv('BOOKMANAGER_TEST')!=='1') exit("Usa BOOKMANAGER_TEST=1 únicamente con una base de pruebas.\n");
+$db=(new Database())->connect();$t=new Tienda($db);$b=new Titulo($db);$id='Q'.strtoupper(bin2hex(random_bytes(2))); $id=substr($id,0,4); $storeCreated=false; $bookCreated=false;
+function expect(bool $ok,string $label):void {if(!$ok)throw new RuntimeException($label);echo "OK $label\n";}
+if ($t->getById($id) || $b->getById($id)) throw new RuntimeException('ID de prueba ocupado; ejecutar de nuevo.');
+try {
+ $publishers=$b->getEditoriales(); expect(count($publishers)>0,'Editoriales existentes');
+ $store=['id_tienda'=>$id,'nombre_tienda'=>'Prueba CRUD','ciudad'=>'Santo Domingo'];
+ $t->create($store); $storeCreated=true; expect($t->getById($id)['nombre_tienda']==='Prueba CRUD','Crear y consultar tienda');
+ expect(in_array($id,array_column($t->getAll(),'id_tienda'),true),'Listar tienda');
+ $t->update($id,array_replace($store,['nombre_tienda'=>'Actualizada'])); expect($t->getById($id)['nombre_tienda']==='Actualizada','Editar tienda');
+ $t->delete($id); $storeCreated=false; expect($t->getById($id)===null,'Eliminar tienda');
+ $book=['id_titulo'=>$id,'titulo'=>'Prueba libro','tipo'=>'Historia','id_pub'=>$publishers[0]['id_pub'],'precio'=>'12.50','fecha_pub'=>'2026-01-10T12:19:59','contrato'=>'1'];
+ $b->create($book); $bookCreated=true;expect($b->getById($id)['titulo']==='Prueba libro','Crear y consultar título');
+ expect(in_array($id,array_column($b->getAll(),'id_titulo'),true),'Listar título');
+ $b->update($id,array_replace($book,['precio'=>'15.75']));expect((float)$b->getById($id)['precio']===15.75,'Editar título');
+ $b->delete($id); $bookCreated=false;expect($b->getById($id)===null,'Eliminar título');
+} finally {if($bookCreated)$b->delete($id); if($storeCreated)$t->delete($id);}

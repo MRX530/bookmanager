@@ -1,0 +1,8 @@
+<?php
+require_once __DIR__.'/includes/bootstrap.php';
+$db=connection(); $stores=(new Tienda($db))->getAll(); $booksModel=new Titulo($db); $books=$booksModel->getAll(); $publishers=$booksModel->getEditoriales();
+$pageTitle='Inicio'; $section='inicio'; $root=''; require __DIR__.'/includes/header.php'; ?>
+<div class="pagehead"><div><div class="eyebrow">Resumen general</div><h1>Panel de librería</h1><p class="sub">Administra los títulos, las tiendas y la red de distribución.</p></div></div>
+<div class="row g-3 mb-4"><?php foreach ([['Tiendas',count($stores),'views/tiendas/index.php','Gestionar tiendas'],['Títulos',count($books),'views/titulos/index.php','Gestionar títulos'],['Editoriales',count($publishers),null,'Editoriales registradas']] as [$label,$count,$url,$note]): ?><div class="col-md-4"><div class="metric"><div class="metric-label"><?=e($label)?></div><strong><?=e($count)?></strong><?php if ($url): ?><a href="<?=e($url)?>"><?=e($note)?> →</a><?php else: ?><span class="sub"><?=e($note)?></span><?php endif; ?></div></div><?php endforeach; ?></div>
+<div class="panel"><h2 class="h5 mb-3">Catálogo de títulos</h2><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Código</th><th>Título</th><th>Editorial</th><th>Precio</th></tr></thead><tbody><?php foreach(array_slice($books,0,6) as $b): ?><tr><td><?=e($b['id_titulo'])?></td><td><?=e($b['titulo'])?></td><td><?=e($b['nombre_pub']??'—')?></td><td><?=e($b['precio']===null?'—':number_format((float)$b['precio'],2))?></td></tr><?php endforeach; ?><?php if (!$books): ?><tr><td colspan="4" class="empty">No hay títulos registrados.</td></tr><?php endif; ?></tbody></table></div></div>
+<?php require __DIR__.'/includes/footer.php'; ?>
