@@ -8,28 +8,28 @@
     <title><?=e($pageTitle)?> · BookManager</title>
     <script src="<?=e($root)?>assets/theme.js?v=3"></script>
     <link rel="stylesheet" href="<?=e($root)?>assets/bootstrap.min.css">
-    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=3">
+    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=4">
 </head>
 <body>
 <a class="visually-hidden-focusable skip-link" href="#main-content">Saltar al contenido</a>
 <div class="app-shell">
-<aside class="sidebar">
+<aside class="sidebar" id="bm-sidebar">
     <a class="brand" href="<?=e($root)?>index.php">
         <span class="brand-mark"><?=bmIcon('book')?></span>
         <span>BookManager<small>Gestión de librería</small></span>
     </a>
     <div class="nav-caption">MENÚ PRINCIPAL</div>
     <nav aria-label="Menú principal" class="nav flex-column">
-    <?php foreach (['inicio'=>['Inicio','index.php','home'],'tiendas'=>['Tiendas','views/tiendas/index.php','store'],'titulos'=>['Títulos','views/titulos/index.php','book']] as $key=>$nav): ?>
-        <a class="nav-link <?=$section===$key?'active':''?>" <?=$section===$key?'aria-current="page"':''?> href="<?=e($root.$nav[1])?>"><?=bmIcon($nav[2])?> <span><?=e($nav[0])?></span></a>
+    <?php foreach (['inicio'=>['Inicio','index.php','home'],'tiendas'=>['Tiendas','views/tiendas/index.php','store'],'titulos'=>['Títulos','views/titulos/index.php','book'],'editoriales'=>['Editoriales','views/editoriales/index.php','building']] as $key=>$nav): ?>
+        <a class="nav-link <?=$section===$key?'active':''?>" <?=$section===$key?'aria-current="page"':''?> aria-label="<?=e($nav[0])?>" title="<?=e($nav[0])?>" href="<?=e($root.$nav[1])?>"><?=bmIcon($nav[2])?> <span><?=e($nav[0])?></span></a>
     <?php endforeach; ?>
     </nav>
     <div class="sidebar-footer"><span class="footer-mark"></span><div>BookManager <small>Proyecto académico</small></div></div>
 </aside>
 <main class="main" id="main-content">
     <header class="topbar">
-        <div class="breadcrumb-label"><span>BookManager</span><span class="breadcrumb-separator">/</span><strong><?=e($pageTitle)?></strong></div>
-        <div class="toolbar">
+        <div class="breadcrumb-label"><button type="button" class="btn btn-sm btn-outline-secondary sidebar-toggle" id="sidebar-toggle" aria-controls="bm-sidebar" aria-expanded="true" aria-label="Plegar o desplegar menú"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><span>BookManager</span><span class="breadcrumb-separator">/</span><strong><?=e($pageTitle)?></strong></div>
+        <form method="get" action="<?=e($root)?>buscar.php" class="global-search" role="search"><label class="visually-hidden" for="global-q">Buscar en BookManager</label><input class="form-control form-control-sm" id="global-q" name="q" maxlength="60" required placeholder="Buscar en BookManager"><button class="btn btn-sm btn-outline-secondary" type="submit" aria-label="Buscar en todo el catálogo"><?=bmIcon('search')?></button></form><div class="toolbar">
             <div class="theme-switch" role="group" aria-label="Tema de apariencia">
                 <button type="button" data-theme-choice="light" aria-pressed="true" aria-label="Modo claro" title="Modo claro"><?=bmIcon('sun')?><span>Claro</span></button>
                 <button type="button" data-theme-choice="dark" aria-pressed="false" aria-label="Modo oscuro" title="Modo oscuro"><?=bmIcon('moon')?><span>Oscuro</span></button>

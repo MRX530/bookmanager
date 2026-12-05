@@ -41,6 +41,15 @@ with sync_playwright() as p:
     page.screenshot(path=str(OUT/"titulos-dark.png"), full_page=True)
     page.get_by_role("button", name="Modo claro").click()
     expect(page.locator("html")).to_have_attribute("data-bs-theme","light")
+    page.locator("#sidebar-toggle").click()
+    expect(page.locator("html")).to_have_class("sidebar-collapsed")
+    page.locator("#sidebar-toggle").click()
+    page.locator("#global-q").fill("New Age")
+    page.get_by_role("button",name="Buscar en todo el catálogo").click()
+    expect(page.get_by_role("heading",name="Búsqueda global")).to_be_visible()
+    expect(page.get_by_role("link",name="New Age Books")).to_be_visible()
+    page.goto(BASE+"/views/editoriales/index.php")
+    expect(page.get_by_role("heading",name="Editoriales")).to_be_visible()
     # El catálogo sigue siendo público; un POST anónimo no puede modificarlo.
     page.goto(BASE + "/views/tiendas/index.php")
     expect(page.get_by_text("Solo lectura").first).to_be_visible()
@@ -52,6 +61,22 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Panel de librería")).to_be_visible()
     assert ctx.request.post(BASE+"/views/tiendas/crear.php",form={"id_tienda":"E2E1"}).status==403
 
+    # Editoriales: CRUD y bloqueo por referencia.
+    page.goto(BASE+"/views/editoriales/crear.php")
+    page.locator("#id_pub").fill("E2EP")
+    page.locator("#nombre_pub").fill("Editorial E2E")
+    page.get_by_role("button",name="Guardar editorial").click()
+    expect(page.get_by_text("Registro creado correctamente.")).to_be_visible()
+    page.goto(BASE+"/views/editoriales/editar.php?id=E2EP")
+    page.locator("#nombre_pub").fill("Editorial actualizada")
+    page.get_by_role("button",name="Guardar editorial").click()
+    expect(page.get_by_text("Registro actualizado correctamente.")).to_be_visible()
+    page.goto(BASE+"/views/editoriales/eliminar.php?id=E2EP")
+    page.get_by_role("button",name="Confirmar eliminación").click()
+    expect(page.get_by_text("Registro eliminado correctamente.")).to_be_visible()
+    page.goto(BASE+"/views/editoriales/eliminar.php?id=0736")
+    page.get_by_role("button",name="Confirmar eliminación").click()
+    expect(page.get_by_text("No se puede eliminar una editorial con títulos asociados.")).to_be_visible()
     # Tiendas: crear, listar, detalle, editar, exportar y eliminar.
     page.goto(BASE + "/views/tiendas/crear.php")
     page.locator("#id_tienda").fill("E2E1")
