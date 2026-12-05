@@ -48,6 +48,9 @@ with sync_playwright() as p:
     page.get_by_role("button",name="Buscar en todo el catálogo").click()
     expect(page.get_by_role("heading",name="Búsqueda global")).to_be_visible()
     expect(page.get_by_role("link",name="New Age Books")).to_be_visible()
+    page.goto(BASE+"/views/titulos/index.php?size=25&sort=price&dir=desc")
+    expect(page.locator('th[aria-sort="descending"]')).to_contain_text("Precio")
+    assert page.locator("tbody tr").count()==18
     page.goto(BASE+"/views/editoriales/index.php")
     expect(page.get_by_role("heading",name="Editoriales")).to_be_visible()
     # El catálogo sigue siendo público; un POST anónimo no puede modificarlo.

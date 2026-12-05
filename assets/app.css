@@ -126,3 +126,5 @@ h2.h5{font-size:16px;font-weight:650;color:var(--ink)}
 @media(min-width:761px){.sidebar-collapsed .sidebar{width:62px;flex-basis:62px;padding:18px 9px}.sidebar-collapsed .brand{padding:0;justify-content:center}.sidebar-collapsed .brand>span:last-child,.sidebar-collapsed .nav-caption,.sidebar-collapsed .sidebar-footer,.sidebar-collapsed .nav-link>span{display:none}.sidebar-collapsed .nav-link{justify-content:center;padding:10px 5px}.sidebar .nav-link{min-height:40px}}
 @media(max-width:1120px){.topbar{flex-wrap:wrap}.global-search{order:3;max-width:none;flex-basis:100%}}
 @media(max-width:760px){.sidebar-collapsed .sidebar .nav{display:none}.global-search{order:3;flex-basis:100%;max-width:none}}
+
+.sort-heading{display:flex;gap:6px;justify-content:space-between;align-items:center;color:inherit}.sort-heading span{color:var(--accent);font-size:13px}
