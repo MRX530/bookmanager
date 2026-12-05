@@ -43,6 +43,7 @@ Introduce una contraseña exclusiva del portal y pega únicamente el hash genera
 - `assets/`: Bootstrap 5 local y estilo propio de dashboard (sin CDN).
 
 ## Despliegue InfinityFree
+Descarga el artefacto `bookmanager-deployment` de una ejecución exitosa de Actions y sigue `DEPLOY.md`. El paquete excluye archivos de credenciales y pruebas. No sobrescribas `database.local.php`.
 1. Crear sitio y base de datos en InfinityFree; guardar host, nombre, usuario y contraseña localmente.
 2. Importar `database/dblibreria.sql` en phpMyAdmin, con el nombre de base asignado por el proveedor.
 3. Crear `config/database.local.php` con las credenciales remotas. No subir este archivo a GitHub.

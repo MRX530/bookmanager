@@ -58,6 +58,15 @@ jobs:
           php tests/activity.php
           php tests/import.php
           php tests/login_rate.php
+          python tests/extension_browser.py
+      - name: Crear paquete de despliegue
+        run: python scripts/package.py
+      - name: Paquete de despliegue
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookmanager-deployment
+          path: dist/BookManager-deploy.zip
+          if-no-files-found: error
       - name: Evidencias de navegador
         uses: actions/upload-artifact@v4
         if: always()
