@@ -1,5 +1,5 @@
 <?php
-$root='../../'; $data=[]; $error=null; $id=null;
+$root='../../'; requireAdmin($root); header('Cache-Control: no-store'); $data=[]; $error=null; $id=null;
 $pageTitle=ucfirst($action).' '.$singular;
 if ($action !== 'crear') {
     $id=idFromRequest(); $data=$model->getById($id);

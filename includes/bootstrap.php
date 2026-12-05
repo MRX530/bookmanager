@@ -6,7 +6,23 @@ require_once __DIR__.'/../models/Titulo.php';
 ini_set('display_errors','0');
 ini_set('log_errors','1');
 session_set_cookie_params(['httponly'=>true,'samesite'=>'Lax','secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
+ini_set('session.use_strict_mode','1');
+ini_set('session.use_only_cookies','1');
 session_start();
+require_once __DIR__.'/../models/Auth.php';
+function auth(): Auth { static $auth; return $auth ??= new Auth(); }
+function requireAdmin(string $root): void {
+    if (!auth()->active()) {
+        if (isPost()) { http_response_code(403); exit('Debes iniciar sesión para modificar registros.'); }
+        header('Location: '.$root.'login.php',true,303); exit;
+    }
+}
+set_exception_handler(static function(Throwable $ex): void {
+    error_log(get_class($ex).': '.$ex->getMessage());
+    http_response_code(500);
+    if (!headers_sent()) header('Content-Type: text/plain; charset=UTF-8');
+    echo 'No se pudo completar la solicitud. Inténtalo nuevamente o contacta al administrador.';
+});
 function e(mixed $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE,'UTF-8'); }
 function csrf(): string { return $_SESSION['csrf'] ??= bin2hex(random_bytes(32)); }
 function verifyCsrf(): void {

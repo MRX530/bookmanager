@@ -9,6 +9,15 @@ Proyecto académico individual: gestión de librería con PHP 8.1+, PDO MySQL y 
 3. Copiar `config/database.example.php` a `config/database.local.php` y colocar las credenciales locales. Para XAMPP típico se usa root sin contraseña.
 4. Abrir `http://localhost/bookmanager/`. Para PHP CLI: `php -S 127.0.0.1:8000` desde la raíz del proyecto (solo en desarrollo, requiere pdo_mysql).
 
+## Acceso administrativo
+Copia `config/auth.example.php` como `config/auth.local.php`. Genera un hash localmente (no uses la contraseña de MySQL):
+
+```sh
+php -r '$p=trim(fgets(STDIN)); echo password_hash($p,PASSWORD_DEFAULT),PHP_EOL;'
+```
+
+Introduce una contraseña exclusiva del portal y pega únicamente el hash generado dentro del archivo: `<?php return 'HASH_GENERADO';`. Alternativamente usa la variable BOOKMANAGER_ADMIN_HASH. Sin configuración válida, las escrituras permanecen bloqueadas. Mantén HTTPS y no subas auth.local.php a GitHub.
+
 ## Arquitectura
 - `config/database.php`: encapsula la conexión PDO, excepciones y consultas preparadas nativas.
 - `models/Repositorio.php`: clase abstracta con conexión privada, ejecución de sentencias y validaciones comunes.
@@ -22,7 +31,7 @@ Proyecto académico individual: gestión de librería con PHP 8.1+, PDO MySQL y 
 2. Importar `database/dblibreria.sql` en phpMyAdmin, con el nombre de base asignado por el proveedor.
 3. Crear `config/database.local.php` con las credenciales remotas. No subir este archivo a GitHub.
 4. Subir a `htdocs` el contenido de la raíz del proyecto: `assets`, `config`, `models`, `includes`, `views`, `index.php`. No subir `tests`, `database` ni `.git`.
-5. Activar HTTPS, comprobar inicio y CRUD completo con registros temporales; eliminar los registros de prueba. El enunciado no exige login: este portal permite modificaciones a visitantes, por lo que solo debe exponerse con datos de práctica y durante la evaluación, o protegerse con autenticación si se autoriza.
+5. Activar HTTPS, comprobar inicio y CRUD completo con registros temporales; eliminar los registros de prueba. El catálogo es público y las escrituras requieren sesión administrativa. Configura el acceso antes de probar CRUD. Comparte la clave de evaluación directamente con el profesor, nunca en Git.
 6. Capturar el panel de hosting, el sitio público y phpMyAdmin (ocultar credenciales). Completar el PDF final con evidencias reales y URL pública.
 
 ## Pruebas
