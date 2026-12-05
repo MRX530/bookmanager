@@ -7,9 +7,33 @@ final class Importador {
         'editoriales'=>['id_pub','nombre_pub','ciudad','estado'],
         'titulos'=>['id_titulo','titulo','tipo','id_pub','precio','avance','total_ventas','notas','fecha_pub','contrato']
     ];
+    /** Valida comillas antes de fgetcsv, que tolera archivos truncados. */
+    private static function checkSyntax($stream): void {
+        $raw=stream_get_contents($stream,65537);
+        if($raw===false||strlen($raw)>65536)throw new InvalidArgumentException('Archivo CSV inválido o superior a 64 KB.');
+        $bom=str_starts_with($raw,"\xEF\xBB\xBF")?3:0;
+        $state='start';
+        for($i=$bom,$n=strlen($raw);$i<$n;$i++){
+            $c=$raw[$i];
+            if($state==='quoted'){
+                if($c==='"'){
+                    if($i+1<$n&&$raw[$i+1]==='"')$i++;
+                    else $state='closed';
+                }
+                continue;
+            }
+            if($c===','||$c==="\r"||$c==="\n"){$state='start';continue;}
+            if($state==='closed'||($c==='"'&&$state!=='start'))throw new InvalidArgumentException('CSV malformado: comillas fuera de posición.');
+            if($c==='"')$state='quoted';
+            else $state='plain';
+        }
+        if($state==='quoted')throw new InvalidArgumentException('CSV malformado: comillas sin cerrar.');
+        if(fseek($stream,$bom)!==0)throw new InvalidArgumentException('No se pudo releer el CSV.');
+    }
     public static function parse(string $entity,$stream): array {
         $cols=self::COLUMNS[$entity]??null;
         if(!$cols)throw new InvalidArgumentException('Módulo inválido.');
+        self::checkSyntax($stream);
         $header=fgetcsv($stream,0,',','"','');
         if(!$header)throw new InvalidArgumentException('El archivo está vacío.');
         $header[0]=preg_replace('/^\xEF\xBB\xBF/','',(string)$header[0]);
