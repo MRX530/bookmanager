@@ -7,12 +7,22 @@ if (auth()->active()) { header('Location: index.php',true,303); exit; }
 if (isPost()) {
     verifyCsrf();
     $password=$_POST['password']??'';
-    if (is_string($password) && auth()->login($password)) {
+    $rate=null;$key='';$allowed=true;
+    if(auth()->configured()&&!auth()->blocked()){
+        require_once __DIR__.'/models/LoginRate.php';
+        $candidate=new LoginRate(connection());
+        if($candidate->available()){
+            $rate=$candidate;$key=auth()->rateKey((string)($_SERVER['REMOTE_ADDR']??'unknown'));
+            $allowed=$rate->consume($key);
+        }
+    }
+    if ($allowed && is_string($password) && auth()->login($password)) {
+        if($rate!==null)$rate->clear($key);
         $_SESSION['flash']='Sesión administrativa iniciada.';
         header('Location: index.php',true,303); exit;
     }
-    $error=auth()->blocked()?'Demasiados intentos. Intenta nuevamente en dos minutos.':'No se pudo iniciar sesión.';
-    http_response_code(auth()->blocked()?429:401);
+    $error=!$allowed?'Demasiados intentos. Intenta nuevamente en cinco minutos.':(auth()->blocked()?'Demasiados intentos. Intenta nuevamente en dos minutos.':'No se pudo iniciar sesión.');
+    http_response_code(!$allowed||auth()->blocked()?429:401);
 }
 require __DIR__.'/includes/header.php'; ?>
 <div class="pagehead"><div><div class="eyebrow">Acceso seguro</div><h1>Administración</h1><p class="sub">La consulta del catálogo es pública. Para modificar registros, inicia sesión.</p></div></div>

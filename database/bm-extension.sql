@@ -11,3 +11,10 @@ CREATE TABLE IF NOT EXISTS bm_activity (
  KEY entity_record (entity,record_id),
  KEY status_operation (status,operation)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS bm_login_rate (
+ client_key CHAR(64) NOT NULL PRIMARY KEY,
+ attempts INT UNSIGNED NOT NULL,
+ window_start DATETIME NOT NULL,
+ KEY window_start (window_start)
+) ENGINE=InnoDB DEFAULT CHARSET=ascii;

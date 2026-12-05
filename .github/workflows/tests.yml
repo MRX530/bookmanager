@@ -57,6 +57,7 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-password dblibreria < database/bm-extension.sql
           php tests/activity.php
           php tests/import.php
+          php tests/login_rate.php
       - name: Evidencias de navegador
         uses: actions/upload-artifact@v4
         if: always()

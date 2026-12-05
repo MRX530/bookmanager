@@ -106,7 +106,12 @@ with sync_playwright() as p:
     expect(page.get_by_text("Registro actualizado correctamente.")).to_be_visible()
     export=ctx.request.get(BASE+"/views/tiendas/exportar.php?q=E2E1")
     assert export.ok and "Tienda E2E actualizada" in export.text()
-    page.goto(BASE+"/views/tiendas/eliminar.php?id=E2E1")
+    page.goto(BASE+"/views/tiendas/index.php?q=E2E1")
+    page.get_by_role("link",name="Eliminar",exact=True).click()
+    expect(page.get_by_role("dialog")).to_be_visible()
+    page.get_by_role("button",name="Cancelar",exact=True).click()
+    expect(page.get_by_role("dialog")).not_to_be_visible()
+    page.get_by_role("link",name="Eliminar",exact=True).click()
     page.get_by_role("button",name="Confirmar eliminación").click()
     expect(page.get_by_text("Registro eliminado correctamente.")).to_be_visible()
     assert ctx.request.get(BASE+"/views/tiendas/detalle.php?id=E2E1").status==404

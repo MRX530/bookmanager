@@ -19,6 +19,8 @@ php -r '$p=trim(fgets(STDIN)); echo password_hash($p,PASSWORD_DEFAULT),PHP_EOL;'
 Introduce una contraseña exclusiva del portal y pega únicamente el hash generado dentro del archivo: `<?php return 'HASH_GENERADO';`. Alternativamente usa la variable BOOKMANAGER_ADMIN_HASH. Sin configuración válida, las escrituras permanecen bloqueadas. Mantén HTTPS y no subas auth.local.php a GitHub.
 
 ## Funciones adicionales
+- Confirmaciones modales con alternativa sin JavaScript, avisos descartables, navegación desde las categorías y atajo Ctrl/Cmd+K.
+- Limitación de intentos entre sesiones mediante la extensión SQL; si no se instala, se conserva el bloqueo por sesión.
 - Importación CSV de altas (plantillas por entidad, vista previa, 100 filas y 64 KB por lote, sin sobrescribir registros; resultados individuales).
 - Historial y papelera opcionales: importar `database/bm-extension.sql` en la base existente (sin modificar tablas originales). Los registros borrados después de instalar esta extensión pueden recuperarse si conservan un código disponible y cumplen validaciones. MyISAM no permite atomicidad con el historial; revisar eventos pendientes.
 - Respaldo JSON administrativo del catálogo; para una copia completa usar phpMyAdmin.

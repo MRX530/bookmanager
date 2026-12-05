@@ -8,7 +8,7 @@
     <title><?=e($pageTitle)?> · BookManager</title>
     <script src="<?=e($root)?>assets/theme.js?v=3"></script>
     <link rel="stylesheet" href="<?=e($root)?>assets/bootstrap.min.css">
-    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=5">
+    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=6">
 <script defer src="<?=e($root)?>assets/print.js?v=5"></script>
 </head>
 <body>
@@ -43,4 +43,4 @@
         </div>
     </header>
     <div class="content container-fluid">
-    <?php if(isset($_SESSION['flash'])): ?><div class="alert alert-success" role="status"><?=e($_SESSION['flash'])?></div><?php unset($_SESSION['flash']); endif; ?>
+    <?php if(isset($_SESSION['flash'])): ?><div class="alert alert-success alert-dismissible flash-message" role="status"><?=e($_SESSION['flash'])?><button class="btn-close" type="button" data-bs-dismiss="alert" aria-label="Cerrar aviso"></button></div><?php unset($_SESSION['flash']); endif; ?>

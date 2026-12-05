@@ -130,3 +130,14 @@ h2.h5{font-size:16px;font-weight:650;color:var(--ink)}
 .sort-heading{display:flex;gap:6px;justify-content:space-between;align-items:center;color:inherit}.sort-heading span{color:var(--accent);font-size:13px}
 
 @media print{.sidebar,.topbar,.main-footer,.pagehead,.report-controls,.skip-link{display:none!important}.app-shell,.main{display:block!important}.content{padding:0!important;max-width:none}.print-report{border:0!important;padding:0!important;color:#111!important;background:#fff!important}.print-report .table{--bs-table-bg:#fff;--bs-table-color:#111;--bs-table-border-color:#ccc;color:#111!important}.print-report .table th{background:#eee!important;color:#111!important}.print-report .table-responsive{overflow:visible!important}.print-report thead{display:table-header-group}body{background:#fff!important;color:#111!important}}
+
+/* Confirmaciones y avisos accesibles. */
+.flash-message{position:fixed;right:22px;bottom:20px;width:min(420px,calc(100% - 44px));z-index:1050;box-shadow:0 4px 16px #0002;margin:0}
+.bm-dialog{width:min(460px,calc(100% - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:24px}
+.bm-dialog::backdrop{background:#0007}
+.bm-dialog p{color:var(--ink);overflow-wrap:anywhere}
+.chart-row a{color:var(--accent);text-decoration:none}
+.chart-row a:hover{text-decoration:underline}
+.report-controls>div{flex-wrap:wrap}
+@media(max-width:760px){.flash-message{right:12px;bottom:12px;width:calc(100% - 24px)}}
+@media print{.flash-message,.bm-dialog{display:none!important}}
