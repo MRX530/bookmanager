@@ -15,7 +15,7 @@ final class Titulo extends Repositorio {
 
     public function getPage(string $search='',string $publisher='',string $type='',int $page=1,int $size=10): array {
         $conditions=[]; $params=[];
-        if ($search!=='') { $conditions[]='(t.id_titulo LIKE ? OR t.titulo LIKE ?)'; $params[]='%'.$search.'%'; $params[]='%'.$search.'%'; }
+        if ($search!=='') { $conditions[]='(t.id_titulo LIKE ? ESCAPE \'!\' OR t.titulo LIKE ? ESCAPE \'!\')'; $params[]=$this->pattern($search); $params[]=$this->pattern($search); }
         if ($publisher!=='') { $conditions[]='t.id_pub = ?'; $params[]=$publisher; }
         if ($type!=='') { $conditions[]='t.tipo = ?'; $params[]=$type; }
         return $this->paginate('titulos t LEFT JOIN publicadores p ON p.id_pub=t.id_pub','t.titulo,t.id_titulo',$conditions,$params,$page,$size,'t.*,p.nombre_pub');
@@ -49,5 +49,7 @@ final class Titulo extends Repositorio {
         $this->query('INSERT INTO titulos (id_titulo,titulo,tipo,id_pub,precio,avance,total_ventas,notas,fecha_pub,contrato) VALUES (?,?,?,?,?,?,?,?,?,?)',[$this->id_titulo,...$this->values($datos)]);
     }
     public function update(string $id,array $datos): void { $this->query('UPDATE titulos SET titulo=?,tipo=?,id_pub=?,precio=?,avance=?,total_ventas=?,notas=?,fecha_pub=?,contrato=? WHERE id_titulo=?',[...$this->values($datos),$id]); }
-    public function delete(string $id): void { $this->query('DELETE FROM titulos WHERE id_titulo = ?',[$id]); }
+    public function delete(string $id): void {
+        $this->assertUnreferenced($id,[['detalle_venta','id_titulo','detalle de ventas'],['titulo_autor','id_titulo','autores por título'],['derechos','id_titulo','derechos de autor']]);
+        $this->query('DELETE FROM titulos WHERE id_titulo = ?',[$id]); }
 }

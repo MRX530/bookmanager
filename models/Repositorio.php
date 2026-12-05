@@ -21,6 +21,19 @@ abstract class Repositorio {
         $stmt->execute();
         return ['rows'=>$stmt->fetchAll(),'total'=>$total,'page'=>$page,'pages'=>$pages,'size'=>$size];
     }
+    protected function pattern(string $value): string {
+        return '%'.str_replace(['!','%','_'],['!!','!%','!_'],$value).'%';
+    }
+    protected function tableExists(string $table): bool {
+        return (int)$this->query('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name=?',[$table])->fetchColumn()>0;
+    }
+    protected function assertUnreferenced(string $id,array $references): void {
+        foreach($references as [$table,$column,$label]) {
+            if($this->tableExists($table) && $this->query('SELECT 1 FROM '.$table.' WHERE '.$column.'=? LIMIT 1',[$id])->fetchColumn()) {
+                throw new InvalidArgumentException('No se puede eliminar: existen registros relacionados en '.$label.'.');
+            }
+        }
+    }
     protected function identifier(array $data,string $key,int $max): string {
         $value=$this->text($data,$key,$max,true);
         if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/D',$value)) throw new InvalidArgumentException('El código debe contener letras, números, guiones o guiones bajos.');

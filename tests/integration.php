@@ -3,11 +3,24 @@ declare(strict_types=1);
 require __DIR__.'/../config/database.php';
 require __DIR__.'/../models/Tienda.php';
 require __DIR__.'/../models/Titulo.php';
+require __DIR__.'/../models/Editorial.php';
 if (getenv('BOOKMANAGER_TEST')!=='1') exit("Usa BOOKMANAGER_TEST=1 únicamente con una base de pruebas.\n");
 $db=(new Database())->connect();$t=new Tienda($db);$b=new Titulo($db);$id='Q'.strtoupper(bin2hex(random_bytes(2))); $id=substr($id,0,4); $storeCreated=false; $bookCreated=false;
 function expect(bool $ok,string $label):void {if(!$ok)throw new RuntimeException($label);echo "OK $label\n";}
 if ($t->getById($id) || $b->getById($id)) throw new RuntimeException('ID de prueba ocupado; ejecutar de nuevo.');
 try {
+ $e=new Editorial($db);$eid='E'.substr($id,1);
+ if($e->getById($eid))throw new RuntimeException('Editorial de prueba ocupada');
+ $e->create(['id_pub'=>$eid,'nombre_pub'=>'Editorial de prueba','ciudad'=>'Boston','estado'=>'MA']);
+ try {
+    expect($e->getById($eid)['nombre_pub']==='Editorial de prueba','Crear editorial');
+    $e->update($eid,['nombre_pub'=>'Editorial actualizada','ciudad'=>'Boston','estado'=>'MA']);
+    expect($e->getById($eid)['nombre_pub']==='Editorial actualizada','Editar editorial');
+    expect($e->getPage($eid,'Boston')['total']===1,'Buscar editorial');
+ } finally { $e->delete($eid); }
+ expect($e->getById($eid)===null,'Eliminar editorial');
+ try {$e->delete('0736'); throw new RuntimeException('Borrado de editorial asociada permitido');} catch(InvalidArgumentException $ex){expect(true,'Bloqueo editorial con títulos');}
+ expect($b->getPage('%')['total']===0,'Comodín de búsqueda literal');
  $publishers=$b->getEditoriales(); expect(count($publishers)>0,'Editoriales existentes');
  $p=$t->getPage('', '', 999, 2); expect($p['page']===$p['pages'] && count($p['rows'])<=2,'Paginación de tiendas');
  $p=$b->getPage('', $publishers[0]['id_pub'], '',1,2); expect(count($p['rows'])<=2 && $p['total']>=count($p['rows']),'Filtro editorial y paginación');

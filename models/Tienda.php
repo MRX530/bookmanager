@@ -13,7 +13,7 @@ final class Tienda extends Repositorio {
 
     public function getPage(string $search='',string $city='',int $page=1,int $size=10): array {
         $conditions=[]; $params=[];
-        if ($search!=='') { $conditions[]='(id_tienda LIKE ? OR nombre_tienda LIKE ?)'; $params[]='%'.$search.'%'; $params[]='%'.$search.'%'; }
+        if ($search!=='') { $conditions[]='(id_tienda LIKE ? ESCAPE \'!\' OR nombre_tienda LIKE ? ESCAPE \'!\')'; $params[]=$this->pattern($search); $params[]=$this->pattern($search); }
         if ($city!=='') { $conditions[]='ciudad = ?'; $params[]=$city; }
         return $this->paginate('tiendas','nombre_tienda,id_tienda',$conditions,$params,$page,$size);
     }
@@ -37,5 +37,7 @@ final class Tienda extends Repositorio {
     public function update(string $id, array $datos): void {
         $this->query('UPDATE tiendas SET nombre_tienda=?,direcc_tienda=?,ciudad=?,estado=?,pais=?,cod_postal=?,terminos=? WHERE id_tienda=?', [...$this->values($datos),$id]);
     }
-    public function delete(string $id): void { $this->query('DELETE FROM tiendas WHERE id_tienda = ?', [$id]); }
+    public function delete(string $id): void {
+        $this->assertUnreferenced($id,[['ventas','id_tienda','ventas'],['detalle_venta','id_tienda','detalle de ventas'],['descuento','id_tienda','descuentos']]);
+        $this->query('DELETE FROM tiendas WHERE id_tienda = ?', [$id]); }
 }
