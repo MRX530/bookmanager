@@ -59,6 +59,10 @@ jobs:
           php tests/import.php
           php tests/login_rate.php
           python tests/extension_browser.py
+          php tests/qa_adversarial.php
+          python tests/qa_adversarial.py
+          python tests/mobile_qa.py
+          python -c 'import json,pathlib; rows=[r for p in pathlib.Path("test-artifacts").glob("qa-*.json") for r in json.loads(p.read_text())]; print("QA:",len(rows),"casos;",sum(not r["pass"] for r in rows),"fallos"); assert len(rows)>=17 and all(r["pass"] for r in rows)'
       - name: Crear paquete de despliegue
         run: python scripts/package.py
       - name: Paquete de despliegue
