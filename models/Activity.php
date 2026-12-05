@@ -9,7 +9,7 @@ final class Activity {
         return (int)$this->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='bm_activity'")->fetchColumn()>0;
     }
     private function validateEntity(string $entity): void {
-        if(!in_array($entity,['tiendas','titulos','editoriales'],true))throw new InvalidArgumentException('Entidad no soportada.');
+        if(!in_array($entity,['tiendas','titulos','editoriales','autores'],true))throw new InvalidArgumentException('Entidad no soportada.');
     }
     /**
      * Registro previo a la mutación. MyISAM no permite transacción conjunta:
@@ -38,12 +38,12 @@ final class Activity {
         if(!$row)throw new InvalidArgumentException('El registro no está disponible para recuperar.');
         $this->validateEntity($row['entity']);
         $model=match($row['entity']){
-            'tiendas'=>new Tienda($this->db),'titulos'=>new Titulo($this->db),'editoriales'=>new Editorial($this->db)
+            'tiendas'=>new Tienda($this->db),'titulos'=>new Titulo($this->db),'editoriales'=>new Editorial($this->db),'autores'=>new Autor($this->db)
         };
         if($model->getById($row['record_id']))throw new InvalidArgumentException('El código está ocupado. No se sobrescribirá ningún registro.');
         $data=json_decode($row['snapshot'],true,512,JSON_THROW_ON_ERROR);
         if(!is_array($data))throw new RuntimeException('Copia de registro inválida.');
-        $idKey=match($row['entity']){'tiendas'=>'id_tienda','titulos'=>'id_titulo','editoriales'=>'id_pub'};
+        $idKey=match($row['entity']){'tiendas'=>'id_tienda','titulos'=>'id_titulo','editoriales'=>'id_pub','autores'=>'id_autor'};
         if(($data[$idKey]??null)!==$row['record_id'])throw new RuntimeException('Copia no coincide con el código.');
         foreach($data as $key=>$value)$data[$key]=$value===null?'':(string)$value;
         $this->run($row['entity'],'restore',$row['record_id'],null,fn()=>$model->create($data));
