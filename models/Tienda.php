@@ -11,11 +11,13 @@ final class Tienda extends Repositorio {
     private string $cod_postal;
     private string $terminos;
 
-    public function getPage(string $search='',string $city='',int $page=1,int $size=10): array {
+    public function getPage(string $search='',string $city='',int $page=1,int $size=10,string $sort='name',string $dir='asc'): array {
         $conditions=[]; $params=[];
         if ($search!=='') { $conditions[]='(id_tienda LIKE ? ESCAPE \'!\' OR nombre_tienda LIKE ? ESCAPE \'!\')'; $params[]=$this->pattern($search); $params[]=$this->pattern($search); }
         if ($city!=='') { $conditions[]='ciudad = ?'; $params[]=$city; }
-        return $this->paginate('tiendas','nombre_tienda,id_tienda',$conditions,$params,$page,$size);
+        $col=['name'=>'nombre_tienda','code'=>'id_tienda','city'=>'ciudad','country'=>'pais'][$sort]??'nombre_tienda';
+        $order=$col.($dir==='desc'?' DESC':' ASC').',id_tienda';
+        return $this->paginate('tiendas',$order,$conditions,$params,$page,$size);
     }
     public function getCiudades(): array { return $this->query("SELECT DISTINCT ciudad FROM tiendas WHERE ciudad <> '' ORDER BY ciudad")->fetchAll(); }
     public function getAll(): array { return $this->query('SELECT * FROM tiendas ORDER BY nombre_tienda,id_tienda')->fetchAll(); }

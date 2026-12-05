@@ -13,12 +13,14 @@ final class Titulo extends Repositorio {
     private string $fecha_pub;
     private string $contrato;
 
-    public function getPage(string $search='',string $publisher='',string $type='',int $page=1,int $size=10): array {
+    public function getPage(string $search='',string $publisher='',string $type='',int $page=1,int $size=10,string $sort='name',string $dir='asc'): array {
         $conditions=[]; $params=[];
         if ($search!=='') { $conditions[]='(t.id_titulo LIKE ? ESCAPE \'!\' OR t.titulo LIKE ? ESCAPE \'!\')'; $params[]=$this->pattern($search); $params[]=$this->pattern($search); }
         if ($publisher!=='') { $conditions[]='t.id_pub = ?'; $params[]=$publisher; }
         if ($type!=='') { $conditions[]='t.tipo = ?'; $params[]=$type; }
-        return $this->paginate('titulos t LEFT JOIN publicadores p ON p.id_pub=t.id_pub','t.titulo,t.id_titulo',$conditions,$params,$page,$size,'t.*,p.nombre_pub');
+        $col=['name'=>'t.titulo','code'=>'t.id_titulo','type'=>'t.tipo','price'=>'t.precio','sales'=>'t.total_ventas','publisher'=>'p.nombre_pub'][$sort]??'t.titulo';
+        $order=$col.($dir==='desc'?' DESC':' ASC').',t.id_titulo';
+        return $this->paginate('titulos t LEFT JOIN publicadores p ON p.id_pub=t.id_pub',$order,$conditions,$params,$page,$size,'t.*,p.nombre_pub');
     }
     public function getTipos(): array { return $this->query('SELECT DISTINCT tipo FROM titulos ORDER BY tipo')->fetchAll(); }
     public function getAll(): array { return $this->query('SELECT t.*, p.nombre_pub FROM titulos t LEFT JOIN publicadores p ON p.id_pub=t.id_pub ORDER BY t.titulo,t.id_titulo')->fetchAll(); }

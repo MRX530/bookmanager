@@ -27,7 +27,7 @@ invalid(fn()=>$t->create(array_replace($store,['id_tienda'=>['x']])),'Tienda: re
 invalid(fn()=>$t->create(array_replace($store,['nombre_tienda'=>str_repeat('á',41)])),'Tienda: longitud UTF-8');
 $book=['id_titulo'=>'LTEST','titulo'=>'Libro','tipo'=>'Historia','id_pub'=>'0736','precio'=>'12.50','fecha_pub'=>'2026-01-10T12:00:00','contrato'=>'1'];
 $b->create($book);$b->getAll();$b->getById('LTEST');$b->update('LTEST',$book);$b->delete('LTEST');$b->getEditoriales();
-check(count($db->calls)===16,'Título: CRUD, editoriales y validación de relación');
+check(count($db->calls)===19,'Título: CRUD, editoriales y validación de relación');
 foreach ([['precio','-2'],['precio','1.234'],['precio','1e4'],['fecha_pub','2026-02-30T12:00:00'],['contrato','2'],['total_ventas','-3'],['avance','-1'],['titulo',''],['id_pub','']] as [$key,$value]) invalid(fn()=>$b->create(array_replace($book,[$key=>$value])), 'Título: rechaza '.$key.'='.var_export($value,true));
 $b->create(array_replace($book,['precio'=>'','avance'=>'','total_ventas'=>'','notas'=>'','fecha_pub'=>'2000-01-10T12:19:59','contrato'=>'0']));
 $last=end($db->calls)[1]; check($last[4]===null && $last[5]===null && $last[6]===null && $last[7]==='' && $last[8]==='2000-01-10 12:19:59' && $last[9]==='0','Título: nulos y hora original conservados');

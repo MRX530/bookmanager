@@ -8,11 +8,13 @@ final class Editorial extends Repositorio {
     private string $estado;
     public function getAll(): array { return $this->query('SELECT * FROM publicadores ORDER BY nombre_pub,id_pub')->fetchAll(); }
     public function getById(string $id): ?array { return $this->query('SELECT * FROM publicadores WHERE id_pub=?',[$id])->fetch()?:null; }
-    public function getPage(string $search='',string $city='',int $page=1,int $size=10): array {
+    public function getPage(string $search='',string $city='',int $page=1,int $size=10,string $sort='name',string $dir='asc'): array {
         $conditions=[];$params=[];
         if($search!=='') { $conditions[]="(id_pub LIKE ? ESCAPE '!' OR nombre_pub LIKE ? ESCAPE '!')";$params=[$this->pattern($search),$this->pattern($search)]; }
         if($city!==''){ $conditions[]='ciudad=?';$params[]=$city; }
-        return $this->paginate('publicadores','nombre_pub,id_pub',$conditions,$params,$page,$size);
+        $col=['name'=>'nombre_pub','code'=>'id_pub','city'=>'ciudad','state'=>'estado'][$sort]??'nombre_pub';
+        $order=$col.($dir==='desc'?' DESC':' ASC').',id_pub';
+        return $this->paginate('publicadores',$order,$conditions,$params,$page,$size);
     }
     public function getCiudades(): array { return $this->query("SELECT DISTINCT ciudad FROM publicadores WHERE ciudad<>'' ORDER BY ciudad")->fetchAll(); }
     public function titleCount(string $id): int { return (int)$this->query('SELECT COUNT(*) FROM titulos WHERE id_pub=?',[$id])->fetchColumn(); }
