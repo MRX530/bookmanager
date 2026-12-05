@@ -18,6 +18,12 @@ php -r '$p=trim(fgets(STDIN)); echo password_hash($p,PASSWORD_DEFAULT),PHP_EOL;'
 
 Introduce una contraseña exclusiva del portal y pega únicamente el hash generado dentro del archivo: `<?php return 'HASH_GENERADO';`. Alternativamente usa la variable BOOKMANAGER_ADMIN_HASH. Sin configuración válida, las escrituras permanecen bloqueadas. Mantén HTTPS y no subas auth.local.php a GitHub.
 
+## Funciones adicionales
+- Consulta pública y operaciones administrativas protegidas.
+- Búsqueda por código/nombre; filtros por ciudad, editorial y categoría; paginación SQL.
+- Detalles completos y exportación CSV filtrada con neutralización de fórmulas.
+- Panel de métricas, distribución por categoría, totales de ventas y editoriales.
+
 ## Arquitectura
 - `config/database.php`: encapsula la conexión PDO, excepciones y consultas preparadas nativas.
 - `models/Repositorio.php`: clase abstracta con conexión privada, ejecución de sentencias y validaciones comunes.
@@ -36,6 +42,8 @@ Introduce una contraseña exclusiva del portal y pega únicamente el hash genera
 
 ## Pruebas
 `php tests/validation.php` prueba validaciones con PDO simulado. `php tests/integration.php` ejecuta CRUD real sobre una base de pruebas MySQL ya configurada e importada; no usar contra la base de producción. MyISAM no admite rollback: se usan registros temporales con eliminación explícita. `php -l` comprueba sintaxis.
+
+GitHub Actions también ejecuta pruebas HTTP reales en Chromium con MySQL aislado y conserva capturas de escritorio/móvil como artefactos. No ejecutar el script de navegador sobre el alojamiento público.
 
 ## GitHub
 Crear un repositorio vacío llamado `bookmanager` y ejecutar:
