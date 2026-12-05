@@ -64,6 +64,12 @@ with sync_playwright() as p:
     expect(page.get_by_role("heading", name="Panel de librería")).to_be_visible()
     assert ctx.request.post(BASE+"/views/tiendas/crear.php",form={"id_tienda":"E2E1"}).status==403
 
+    page.goto(BASE+"/reportes.php")
+    expect(page.get_by_role("heading",name="Reportes de catálogo")).to_be_visible()
+    expect(page.get_by_role("button",name="Imprimir / PDF")).to_be_visible()
+    page.goto(BASE+"/archivo.php?tab=autores")
+    expect(page.get_by_role("heading",name="Archivo de librería")).to_be_visible()
+    expect(page.get_by_role("heading",name="Módulo no instalado")).to_be_visible()
     # Editoriales: CRUD y bloqueo por referencia.
     page.goto(BASE+"/views/editoriales/crear.php")
     page.locator("#id_pub").fill("E2EP")

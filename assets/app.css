@@ -128,3 +128,5 @@ h2.h5{font-size:16px;font-weight:650;color:var(--ink)}
 @media(max-width:760px){.sidebar-collapsed .sidebar .nav{display:none}.global-search{order:3;flex-basis:100%;max-width:none}}
 
 .sort-heading{display:flex;gap:6px;justify-content:space-between;align-items:center;color:inherit}.sort-heading span{color:var(--accent);font-size:13px}
+
+@media print{.sidebar,.topbar,.main-footer,.pagehead,.report-controls,.skip-link{display:none!important}.app-shell,.main{display:block!important}.content{padding:0!important;max-width:none}.print-report{border:0!important;padding:0!important;color:#111!important;background:#fff!important}.print-report .table{--bs-table-bg:#fff;--bs-table-color:#111;--bs-table-border-color:#ccc;color:#111!important}.print-report .table th{background:#eee!important;color:#111!important}.print-report .table-responsive{overflow:visible!important}.print-report thead{display:table-header-group}body{background:#fff!important;color:#111!important}}

@@ -8,7 +8,8 @@
     <title><?=e($pageTitle)?> · BookManager</title>
     <script src="<?=e($root)?>assets/theme.js?v=3"></script>
     <link rel="stylesheet" href="<?=e($root)?>assets/bootstrap.min.css">
-    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=4">
+    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=5">
+<script defer src="<?=e($root)?>assets/print.js?v=5"></script>
 </head>
 <body>
 <a class="visually-hidden-focusable skip-link" href="#main-content">Saltar al contenido</a>
@@ -20,7 +21,7 @@
     </a>
     <div class="nav-caption">MENÚ PRINCIPAL</div>
     <nav aria-label="Menú principal" class="nav flex-column">
-    <?php foreach (['inicio'=>['Inicio','index.php','home'],'tiendas'=>['Tiendas','views/tiendas/index.php','store'],'titulos'=>['Títulos','views/titulos/index.php','book'],'editoriales'=>['Editoriales','views/editoriales/index.php','building']] as $key=>$nav): ?>
+    <?php foreach (['inicio'=>['Inicio','index.php','home'],'tiendas'=>['Tiendas','views/tiendas/index.php','store'],'titulos'=>['Títulos','views/titulos/index.php','book'],'editoriales'=>['Editoriales','views/editoriales/index.php','building'],'reportes'=>['Reportes','reportes.php','download'],'archivo'=>['Archivo histórico','archivo.php','book']] as $key=>$nav): if($key==='archivo'&&!auth()->active())continue; ?>
         <a class="nav-link <?=$section===$key?'active':''?>" <?=$section===$key?'aria-current="page"':''?> aria-label="<?=e($nav[0])?>" title="<?=e($nav[0])?>" href="<?=e($root.$nav[1])?>"><?=bmIcon($nav[2])?> <span><?=e($nav[0])?></span></a>
     <?php endforeach; ?>
     </nav>
