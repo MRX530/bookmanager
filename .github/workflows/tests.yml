@@ -51,6 +51,9 @@ jobs:
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
           python tests/browser.py
+          mysql -h 127.0.0.1 -u root -ptest-password dblibreria < tests/archive-fixture.sql
+          php tests/archive.php
+          python tests/archive_browser.py
       - name: Evidencias de navegador
         uses: actions/upload-artifact@v4
         if: always()
