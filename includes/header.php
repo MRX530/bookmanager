@@ -21,7 +21,7 @@
     </a>
     <div class="nav-caption">MENÚ PRINCIPAL</div>
     <nav aria-label="Menú principal" class="nav flex-column">
-    <?php foreach (['inicio'=>['Inicio','index.php','home'],'tiendas'=>['Tiendas','views/tiendas/index.php','store'],'titulos'=>['Títulos','views/titulos/index.php','book'],'editoriales'=>['Editoriales','views/editoriales/index.php','building'],'reportes'=>['Reportes','reportes.php','download'],'archivo'=>['Archivo histórico','archivo.php','book'],'historial'=>['Historial','historial.php','building']] as $key=>$nav): if(in_array($key,['archivo','historial'],true)&&!auth()->active())continue; ?>
+    <?php foreach (['inicio'=>['Inicio','index.php','home'],'tiendas'=>['Tiendas','views/tiendas/index.php','store'],'titulos'=>['Títulos','views/titulos/index.php','book'],'editoriales'=>['Editoriales','views/editoriales/index.php','building'],'reportes'=>['Reportes','reportes.php','download'],'archivo'=>['Archivo histórico','archivo.php','book'],'historial'=>['Historial','historial.php','building'],'importar'=>['Importar CSV','importar.php','download']] as $key=>$nav): if(in_array($key,['archivo','historial','importar'],true)&&!auth()->active())continue; ?>
         <a class="nav-link <?=$section===$key?'active':''?>" <?=$section===$key?'aria-current="page"':''?> aria-label="<?=e($nav[0])?>" title="<?=e($nav[0])?>" href="<?=e($root.$nav[1])?>"><?=bmIcon($nav[2])?> <span><?=e($nav[0])?></span></a>
     <?php endforeach; ?>
     </nav>
