@@ -19,6 +19,8 @@ php -r '$p=trim(fgets(STDIN)); echo password_hash($p,PASSWORD_DEFAULT),PHP_EOL;'
 Introduce una contraseña exclusiva del portal y pega únicamente el hash generado dentro del archivo: `<?php return 'HASH_GENERADO';`. Alternativamente usa la variable BOOKMANAGER_ADMIN_HASH. Sin configuración válida, las escrituras permanecen bloqueadas. Mantén HTTPS y no subas auth.local.php a GitHub.
 
 ## Funciones adicionales
+- Historial y papelera opcionales: importar `database/bm-extension.sql` en la base existente (sin modificar tablas originales). Los registros borrados después de instalar esta extensión pueden recuperarse si conservan un código disponible y cumplen validaciones. MyISAM no permite atomicidad con el historial; revisar eventos pendientes.
+- Respaldo JSON administrativo del catálogo; para una copia completa usar phpMyAdmin.
 - Reportes imprimibles con guardado PDF del navegador y exportación CSV compatible con Excel.
 - Archivo histórico administrativo: autores y biografías, relaciones con títulos, órdenes y detalles, descuentos y derechos. Si faltan tablas, muestra un estado informativo. No modifica ventas históricas.
 - CRUD de editoriales, búsqueda global y menú plegable.
@@ -41,7 +43,7 @@ Introduce una contraseña exclusiva del portal y pega únicamente el hash genera
 1. Crear sitio y base de datos en InfinityFree; guardar host, nombre, usuario y contraseña localmente.
 2. Importar `database/dblibreria.sql` en phpMyAdmin, con el nombre de base asignado por el proveedor.
 3. Crear `config/database.local.php` con las credenciales remotas. No subir este archivo a GitHub.
-4. Subir a `htdocs` el contenido de la raíz del proyecto: `assets`, `config`, `models`, `includes`, `views`, `index.php`, `login.php`, `logout.php`, `buscar.php`, `archivo.php`, `reportes.php`. No subir `tests`, `database` ni `.git`.
+4. Subir a `htdocs` el contenido de la raíz del proyecto: `assets`, `config`, `models`, `includes`, `views`, `index.php`, `login.php`, `logout.php`, `buscar.php`, `archivo.php`, `reportes.php`, `historial.php`, `respaldo.php`. No subir `tests`, `database` ni `.git`.
 5. Activar HTTPS, comprobar inicio y CRUD completo con registros temporales; eliminar los registros de prueba. El catálogo es público y las escrituras requieren sesión administrativa. Configura el acceso antes de probar CRUD. Comparte la clave de evaluación directamente con el profesor, nunca en Git.
 6. Capturar el panel de hosting, el sitio público y phpMyAdmin (ocultar credenciales). Completar el PDF final con evidencias reales y URL pública.
 

@@ -7,11 +7,13 @@ if ($action !== 'crear') {
 }
 if (isPost()) {
     verifyCsrf();
+    $before=$action==='crear'?null:$data;
+    $activity=new Activity(connection());
     if ($action !== 'eliminar') $data=array_replace($data,$_POST);
     try {
-        if ($action==='crear') { $model->create($_POST); go('Registro creado correctamente.'); }
-        if ($action==='editar') { $model->update($id,$_POST); go('Registro actualizado correctamente.'); }
-        if ($action==='eliminar') { $model->delete($id); go('Registro eliminado correctamente.'); }
+        if ($action==='crear') { $activity->run($section,'create',is_string($_POST[$idKey]??null)?substr($_POST[$idKey],0,11):'?',null,fn()=>$model->create($_POST)); go('Registro creado correctamente.'); }
+        if ($action==='editar') { $activity->run($section,'update',$id,$before,fn()=>$model->update($id,$_POST)); go('Registro actualizado correctamente.'); }
+        if ($action==='eliminar') { $activity->run($section,'delete',$id,$before,fn()=>$model->delete($id)); go('Registro eliminado correctamente.'); }
     } catch (InvalidArgumentException $ex) { $error=$ex->getMessage(); http_response_code(422); }
       catch (PDOException $ex) { $error=friendlyError($ex); http_response_code(409); }
 }

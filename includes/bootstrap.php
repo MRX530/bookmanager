@@ -4,6 +4,7 @@ require_once __DIR__.'/../config/database.php';
 require_once __DIR__.'/../models/Tienda.php';
 require_once __DIR__.'/../models/Titulo.php';
 require_once __DIR__.'/../models/Editorial.php';
+require_once __DIR__.'/../models/Activity.php';
 ini_set('display_errors','0');
 ini_set('log_errors','1');
 session_set_cookie_params(['httponly'=>true,'samesite'=>'Lax','secure'=>!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off']);
