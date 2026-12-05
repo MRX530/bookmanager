@@ -40,6 +40,8 @@ try {
  $b->create($book); $bookCreated=true;expect($b->getById($id)['titulo']==='Prueba libro','Crear y consultar título');
  expect(in_array($id,array_column($b->getAll(),'id_titulo'),true),'Listar título');
  expect(in_array($id,array_column($b->getPage($id,$publishers[0]['id_pub'],'Historia')['rows'],'id_titulo'),true),'Búsqueda y filtros de título');
+ expect($b->getPage($id,'','',1,10,'name','asc',['min_price'=>'10','max_price'=>'13','contract'=>'1'])['total']===1,'Filtro combinado precio y contrato');
+ expect($b->getPage($id,'','',1,10,'name','asc',['min_price'=>'13'])['total']===0,'Precio fuera de rango');
  $b->update($id,array_replace($book,['precio'=>'15.75']));expect((float)$b->getById($id)['precio']===15.75,'Editar título');
  $db->exec('CREATE TABLE derechos (id_titulo VARCHAR(6) NOT NULL, rango_bajo INT NOT NULL, rango_alto INT NOT NULL, derechos INT NOT NULL) ENGINE=MyISAM');
  try {

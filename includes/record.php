@@ -5,6 +5,14 @@ if ($action !== 'crear') {
     $id=idFromRequest($section==='titulos'?6:4); $data=$model->getById($id);
     if (!$data) { http_response_code(404); exit('Registro no encontrado.'); }
 }
+if($action==='crear'&&!isPost()&&isset($_GET['copy'])){
+    $copy=filterText('copy',$section==='titulos'?6:4);
+    if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/D',$copy)){http_response_code(400);exit('Código de copia inválido.');}
+    $source=$model->getById($copy);
+    if(!$source){http_response_code(404);exit('Registro para duplicar no encontrado.');}
+    $data=$source;unset($data[$idKey]);
+    $pageTitle='Duplicar '.$singular;
+}
 if (isPost()) {
     verifyCsrf();
     $before=$action==='crear'?null:$data;
@@ -23,7 +31,7 @@ require __DIR__.'/header.php'; ?>
 <div class="panel" style="max-width:950px">
 <?php if ($error): ?><div class="alert alert-danger" role="alert"><?=e($error)?></div><?php endif; ?>
 <form method="post" class="record-form"><input type="hidden" name="csrf" value="<?=e(csrf())?>">
-<?php if ($action==='eliminar'): ?><div class="alert alert-warning">¿Deseas eliminar <strong><?=e($data[$nameKey])?></strong> (<?=e($id)?>)? Esta operación no se puede deshacer.</div><button class="btn btn-danger" type="submit">Confirmar eliminación</button>
+<?php if ($action==='eliminar'): ?><div class="alert alert-warning">¿Deseas eliminar <strong><?=e($data[$nameKey])?></strong> (<?=e($id)?>)? Si está instalado el historial, podrás intentar recuperar el registro desde la papelera.</div><button class="btn btn-danger" type="submit">Confirmar eliminación</button>
 <?php else: ?><div class="row g-3"><div class="col-12"><h2 class="form-section">Identificación del registro</h2></div>
 <?php if ($action==='crear'): field($idKey,'Código',$data,'text',true,$section==='titulos'?6:4); else: ?><div class="col-md-6"><label class="form-label">Código</label><input class="form-control" value="<?=e($id)?>" disabled></div><?php endif; ?>
 <?php if ($section==='editoriales'): field('nombre_pub','Nombre de la editorial',$data,'text',true,30); field('ciudad','Ciudad',$data,'text',false,15); field('estado','Estado (2 letras)',$data,'text',false,2);

@@ -13,11 +13,16 @@ final class Titulo extends Repositorio {
     private string $fecha_pub;
     private string $contrato;
 
-    public function getPage(string $search='',string $publisher='',string $type='',int $page=1,int $size=10,string $sort='name',string $dir='asc'): array {
+    public function getPage(string $search='',string $publisher='',string $type='',int $page=1,int $size=10,string $sort='name',string $dir='asc',array $advanced=[]): array {
         $conditions=[]; $params=[];
         if ($search!=='') { $conditions[]='(t.id_titulo LIKE ? ESCAPE \'!\' OR t.titulo LIKE ? ESCAPE \'!\')'; $params[]=$this->pattern($search); $params[]=$this->pattern($search); }
         if ($publisher!=='') { $conditions[]='t.id_pub = ?'; $params[]=$publisher; }
         if ($type!=='') { $conditions[]='t.tipo = ?'; $params[]=$type; }
+        if(($advanced['min_price']??'')!==''){$conditions[]='t.precio >= ?';$params[]=$advanced['min_price'];}
+        if(($advanced['max_price']??'')!==''){$conditions[]='t.precio <= ?';$params[]=$advanced['max_price'];}
+        if(($advanced['from']??'')!==''){$conditions[]='t.fecha_pub >= ?';$params[]=$advanced['from'].' 00:00:00';}
+        if(($advanced['to']??'')!==''){$conditions[]='t.fecha_pub <= ?';$params[]=$advanced['to'].' 23:59:59';}
+        if(in_array($advanced['contract']??'',['0','1'],true)){$conditions[]='t.contrato = ?';$params[]=$advanced['contract'];}
         $col=['name'=>'t.titulo','code'=>'t.id_titulo','type'=>'t.tipo','price'=>'t.precio','sales'=>'t.total_ventas','publisher'=>'p.nombre_pub'][$sort]??'t.titulo';
         $order=$col.($dir==='desc'?' DESC':' ASC').',t.id_titulo';
         return $this->paginate('titulos t LEFT JOIN publicadores p ON p.id_pub=t.id_pub',$order,$conditions,$params,$page,$size,'t.*,p.nombre_pub');

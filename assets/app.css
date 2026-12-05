@@ -141,3 +141,5 @@ h2.h5{font-size:16px;font-weight:650;color:var(--ink)}
 .report-controls>div{flex-wrap:wrap}
 @media(max-width:760px){.flash-message{right:12px;bottom:12px;width:calc(100% - 24px)}}
 @media print{.flash-message,.bm-dialog{display:none!important}}
+
+.advanced-filters{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--subtle)}.advanced-filters summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}.contract-active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}

@@ -8,7 +8,7 @@
     <title><?=e($pageTitle)?> · BookManager</title>
     <script src="<?=e($root)?>assets/theme.js?v=3"></script>
     <link rel="stylesheet" href="<?=e($root)?>assets/bootstrap.min.css">
-    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=6">
+    <link rel="stylesheet" href="<?=e($root)?>assets/app.css?v=7">
 <script defer src="<?=e($root)?>assets/print.js?v=5"></script>
 </head>
 <body>

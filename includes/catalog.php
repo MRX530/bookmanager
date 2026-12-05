@@ -11,6 +11,14 @@ function catalogFilters(array $filters,array $options): void { ?>
 <?php foreach($opt['values'] as $value=>$label): ?><option value="<?=e($value)?>" <?=(string)$value===($filters[$key]??'')?'selected':''?>><?=e($label)?></option><?php endforeach; ?></select></div>
 <?php endforeach; ?>
 <div class="col-auto"><label class="form-label" for="size">Por página</label><select name="size" id="size" class="form-select"><?php foreach([10,25,50] as $size): ?><option value="<?=$size?>" <?=$size===$filters['size']?'selected':''?>><?=$size?></option><?php endforeach; ?></select></div>
+<?php if(isset($filters['contract'])): ?>
+<div class="col-12"><details class="advanced-filters" <?=implode('',array_intersect_key($filters,array_flip(['min_price','max_price','from','to','contract'])))!==''?'open':''?>><summary>Filtros avanzados</summary><div class="row g-2 mt-1">
+<div class="col-sm-6 col-lg-2"><label class="form-label" for="min_price">Precio mínimo</label><input class="form-control" type="number" name="min_price" id="min_price" min="0" step=".01" max="99999999.99" value="<?=e($filters['min_price'])?>"></div>
+<div class="col-sm-6 col-lg-2"><label class="form-label" for="max_price">Precio máximo</label><input class="form-control" type="number" name="max_price" id="max_price" min="0" step=".01" max="99999999.99" value="<?=e($filters['max_price'])?>"></div>
+<div class="col-sm-6 col-lg-3"><label class="form-label" for="from">Publicado desde</label><input class="form-control" type="date" name="from" id="from" value="<?=e($filters['from'])?>"></div>
+<div class="col-sm-6 col-lg-3"><label class="form-label" for="to">Publicado hasta</label><input class="form-control" type="date" name="to" id="to" value="<?=e($filters['to'])?>"></div>
+<div class="col-sm-6 col-lg-2"><label class="form-label" for="contract">Contrato</label><select class="form-select" name="contract" id="contract"><option value="">Todos</option><option value="1" <?=$filters['contract']==='1'?'selected':''?>>Con contrato</option><option value="0" <?=$filters['contract']==='0'?'selected':''?>>Sin contrato</option></select></div>
+</div></details></div><?php endif; ?>
 <div class="col-auto d-flex gap-2 flex-wrap"><button class="btn btn-primary" type="submit">Buscar</button><a href="index.php" class="btn btn-outline-secondary">Limpiar</a></div>
 </form>
 <div class="d-flex justify-content-end mb-3"><a class="btn btn-sm btn-outline-secondary" href="<?=e(catalogUrl($filters,1,'exportar.php'))?>"><?=bmIcon('download')?> Exportar CSV</a></div>
@@ -55,4 +63,13 @@ function commonFilters(): array {
     return ['q'=>filterText('q'),'sort'=>filterText('sort',12)?:'name','dir'=>($_GET['dir']??'asc')==='desc'?'desc':'asc','size'=>is_string($size)&&in_array($size,['10','25','50'],true)?(int)$size:10];
 }
 function storeFilters(): array { return commonFilters()+['city'=>filterText('city',15)]; }
-function bookFilters(): array { return commonFilters()+['publisher'=>filterText('publisher',4),'type'=>filterText('type',15)]; }
+function bookFilters(): array {
+    $f=commonFilters()+['publisher'=>filterText('publisher',4),'type'=>filterText('type',15),'min_price'=>filterText('min_price',11),'max_price'=>filterText('max_price',11),'from'=>filterText('from',10),'to'=>filterText('to',10),'contract'=>filterText('contract',1)];
+    foreach(['min_price','max_price'] as $key)if($f[$key]!==''&&!preg_match('/^\d{1,8}(?:\.\d{1,2})?$/D',$f[$key])){http_response_code(400);exit('Precio de filtro inválido.');}
+    foreach(['from','to'] as $key)if($f[$key]!==''){
+        $date=DateTimeImmutable::createFromFormat('!Y-m-d',$f[$key]);
+        if(!$date||$date->format('Y-m-d')!==$f[$key]||$f[$key]<'1000-01-01'){http_response_code(400);exit('Fecha de filtro inválida.');}
+    }
+    if(($f['min_price']!==''&&$f['max_price']!==''&&(float)$f['min_price']>(float)$f['max_price'])||($f['from']!==''&&$f['to']!==''&&$f['from']>$f['to'])||!in_array($f['contract'],['','0','1'],true)){http_response_code(400);exit('Intervalo o contrato inválido.');}
+    return $f;
+}

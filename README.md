@@ -19,6 +19,7 @@ php -r '$p=trim(fgets(STDIN)); echo password_hash($p,PASSWORD_DEFAULT),PHP_EOL;'
 Introduce una contraseña exclusiva del portal y pega únicamente el hash generado dentro del archivo: `<?php return 'HASH_GENERADO';`. Alternativamente usa la variable BOOKMANAGER_ADMIN_HASH. Sin configuración válida, las escrituras permanecen bloqueadas. Mantén HTTPS y no subas auth.local.php a GitHub.
 
 ## Funciones adicionales
+- Filtros avanzados de títulos (precio, fecha, contrato), duplicación con código nuevo y exportación que conserva filtros.
 - Confirmaciones modales con alternativa sin JavaScript, avisos descartables, navegación desde las categorías y atajo Ctrl/Cmd+K.
 - Limitación de intentos entre sesiones mediante la extensión SQL; si no se instala, se conserva el bloqueo por sesión.
 - Importación CSV de altas (plantillas por entidad, vista previa, 100 filas y 64 KB por lote, sin sobrescribir registros; resultados individuales).
