@@ -1,1 +1,7 @@
-</div><footer class="main-footer">BookManager · Sistema de gestión de librería</footer></main></div><script src="<?=e($root)?>assets/bootstrap.bundle.min.js"></script></body></html>
+    </div>
+    <footer class="main-footer"><span>BookManager · Sistema de gestión de librería</span><span>PHP / MySQL</span></footer>
+</main>
+</div>
+<script src="<?=e($root)?>assets/bootstrap.bundle.min.js"></script>
+</body>
+</html>

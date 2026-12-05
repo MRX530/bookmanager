@@ -4,7 +4,7 @@ function catalogUrl(array $filters,int $page=1,string $path='index.php'): string
     return $path.'?'.http_build_query(array_merge($filters,['page'=>$page]));
 }
 function catalogFilters(array $filters,array $options): void { ?>
-<form method="get" class="row g-2 align-items-end mb-4">
+<form method="get" class="row g-2 align-items-end mb-3 catalog-toolbar">
 <div class="col-md-4"><label for="q" class="form-label">Buscar por código o nombre</label><input class="form-control" id="q" name="q" maxlength="60" value="<?=e($filters['q'])?>" placeholder="Buscar…"></div>
 <?php foreach($options as $key=>$opt): ?>
 <div class="col-md-3"><label class="form-label" for="<?=e($key)?>"><?=e($opt['label'])?></label><select class="form-select" id="<?=e($key)?>" name="<?=e($key)?>"><option value="">Todos</option>
@@ -12,7 +12,7 @@ function catalogFilters(array $filters,array $options): void { ?>
 <?php endforeach; ?>
 <div class="col-auto d-flex gap-2 flex-wrap"><button class="btn btn-primary" type="submit">Buscar</button><a href="index.php" class="btn btn-outline-secondary">Limpiar</a></div>
 </form>
-<div class="d-flex justify-content-end mb-3"><a class="btn btn-sm btn-outline-secondary" href="<?=e(catalogUrl($filters,1,'exportar.php'))?>">Exportar resultados CSV</a></div>
+<div class="d-flex justify-content-end mb-3"><a class="btn btn-sm btn-outline-secondary" href="<?=e(catalogUrl($filters,1,'exportar.php'))?>"><?=bmIcon('download')?> Exportar CSV</a></div>
 <?php }
 function catalogPagination(array $result,array $filters): void { ?>
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3">
