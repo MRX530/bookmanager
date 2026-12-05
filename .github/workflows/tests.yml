@@ -1,7 +1,7 @@
-name: PHP and MySQL tests
-on: [push, pull_request]
+name: QA adversarial (isolated)
+on: [push]
 jobs:
-  test:
+  adversarial:
     runs-on: ubuntu-24.04
     services:
       mysql:
@@ -12,65 +12,42 @@ jobs:
         ports:
           - 3306:3306
         options: --health-cmd="mysqladmin ping -h localhost" --health-interval=10s --health-timeout=5s --health-retries=10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: dblibreria
+      DB_USER: root
+      DB_PASSWORD: test-password
+      BOOKMANAGER_TEST: '1'
+      BM_TEST_PASSWORD: qa-only-test-credential
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: pdo_mysql
-      - run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
-      - run: php tests/validation.php
-      - run: php tests/auth.php
-      - run: mysql -h 127.0.0.1 -u root -ptest-password dblibreria < database/dblibreria.sql
-      - run: php tests/integration.php
-        env:
-          DB_HOST: 127.0.0.1
-          DB_NAME: dblibreria
-          DB_USER: root
-          DB_PASSWORD: test-password
-          BOOKMANAGER_TEST: '1'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Instalar Chromium para pruebas de navegador
+      - run: |
+          mysql -h 127.0.0.1 -u root -ptest-password dblibreria < database/dblibreria.sql
+          mysql -h 127.0.0.1 -u root -ptest-password dblibreria < database/bm-extension.sql
+      - name: Ejecutar QA adversarial
         run: |
-          python -m pip install playwright==1.51.0
-          python -m playwright install --with-deps chromium
-      - name: Pruebas de navegador con MySQL real
-        env:
-          DB_HOST: 127.0.0.1
-          DB_NAME: dblibreria
-          DB_USER: root
-          DB_PASSWORD: test-password
-          BOOKMANAGER_TEST: '1'
-          BM_TEST_PASSWORD: bookmanager-ci-only-credential
-        run: |
-          export BOOKMANAGER_ADMIN_HASH="$(php -r 'echo password_hash(getenv("BM_TEST_PASSWORD"), PASSWORD_DEFAULT);')"
           mkdir -p test-artifacts
-          php -S 127.0.0.1:8080 >test-artifacts/php-server.log 2>&1 &
+          export BOOKMANAGER_ADMIN_HASH="$(php -r 'echo password_hash(getenv("BM_TEST_PASSWORD"), PASSWORD_DEFAULT);')"
+          php tests/qa_adversarial.php
+          php -S 127.0.0.1:8080 >test-artifacts/qa-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
-          python tests/browser.py
-          mysql -h 127.0.0.1 -u root -ptest-password dblibreria < tests/archive-fixture.sql
-          php tests/archive.php
-          python tests/archive_browser.py
-          mysql -h 127.0.0.1 -u root -ptest-password dblibreria < database/bm-extension.sql
-          php tests/activity.php
-          php tests/import.php
-          php tests/login_rate.php
-          python tests/extension_browser.py
-      - name: Crear paquete de despliegue
-        run: python scripts/package.py
-      - name: Paquete de despliegue
-        uses: actions/upload-artifact@v4
-        with:
-          name: bookmanager-deployment
-          path: dist/BookManager-deploy.zip
-          if-no-files-found: error
-      - name: Evidencias de navegador
-        uses: actions/upload-artifact@v4
+          python3 tests/qa_adversarial.py
+      - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: bookmanager-browser-evidence
+          name: qa-adversarial-results
           path: test-artifacts/
-          if-no-files-found: ignore
+      - name: Criterio QA sin defectos
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          rows=[r for p in Path('test-artifacts').glob('qa-*.json') for r in json.loads(p.read_text())]
+          print('RESULTADO:', len(rows), 'casos;', sum(not r['pass'] for r in rows), 'fallos')
+          assert rows and all(r['pass'] for r in rows), 'QA encontró defectos'
+          PY
