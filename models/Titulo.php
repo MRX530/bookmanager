@@ -2,6 +2,25 @@
 declare(strict_types=1);
 require_once __DIR__.'/Repositorio.php';
 final class Titulo extends Repositorio {
+    private string $id_titulo;
+    private string $titulo;
+    private string $tipo;
+    private string $id_pub;
+    private ?string $precio;
+    private ?string $avance;
+    private ?int $total_ventas;
+    private string $notas;
+    private string $fecha_pub;
+    private string $contrato;
+
+    public function getPage(string $search='',string $publisher='',string $type='',int $page=1,int $size=10): array {
+        $conditions=[]; $params=[];
+        if ($search!=='') { $conditions[]='(t.id_titulo LIKE ? OR t.titulo LIKE ?)'; $params[]='%'.$search.'%'; $params[]='%'.$search.'%'; }
+        if ($publisher!=='') { $conditions[]='t.id_pub = ?'; $params[]=$publisher; }
+        if ($type!=='') { $conditions[]='t.tipo = ?'; $params[]=$type; }
+        return $this->paginate('titulos t LEFT JOIN publicadores p ON p.id_pub=t.id_pub','t.titulo,t.id_titulo',$conditions,$params,$page,$size,'t.*,p.nombre_pub');
+    }
+    public function getTipos(): array { return $this->query('SELECT DISTINCT tipo FROM titulos ORDER BY tipo')->fetchAll(); }
     public function getAll(): array { return $this->query('SELECT t.*, p.nombre_pub FROM titulos t LEFT JOIN publicadores p ON p.id_pub=t.id_pub ORDER BY t.titulo,t.id_titulo')->fetchAll(); }
     public function getById(string $id): ?array { return $this->query('SELECT * FROM titulos WHERE id_titulo = ?', [$id])->fetch() ?: null; }
     public function getEditoriales(): array { return $this->query('SELECT id_pub,nombre_pub FROM publicadores ORDER BY nombre_pub')->fetchAll(); }
@@ -17,11 +36,17 @@ final class Titulo extends Repositorio {
         $contract=$this->text($d,'contrato',1,true);
         if (!in_array($contract,['0','1'],true)) throw new InvalidArgumentException('Selecciona el estado del contrato.');
         if (!$this->query('SELECT id_pub FROM publicadores WHERE id_pub = ?',[$pub])->fetch()) throw new InvalidArgumentException('Selecciona una editorial existente.');
-        return [$title,$type,$pub,$this->decimal($d,'precio'),$this->decimal($d,'avance'),$this->integer($d,'total_ventas'),$this->text($d,'notas',255)??'',$date,$contract];
+        $this->titulo=$title; $this->tipo=$type; $this->id_pub=$pub;
+        $this->precio=$this->decimal($d,'precio');
+        $this->avance=$this->decimal($d,'avance');
+        $this->total_ventas=$this->integer($d,'total_ventas');
+        $this->notas=$this->text($d,'notas',255)??'';
+        $this->fecha_pub=$date; $this->contrato=$contract;
+        return [$this->titulo,$this->tipo,$this->id_pub,$this->precio,$this->avance,$this->total_ventas,$this->notas,$this->fecha_pub,$this->contrato];
     }
     public function create(array $datos): void {
-        $id=$this->text($datos,'id_titulo',6,true);
-        $this->query('INSERT INTO titulos (id_titulo,titulo,tipo,id_pub,precio,avance,total_ventas,notas,fecha_pub,contrato) VALUES (?,?,?,?,?,?,?,?,?,?)',[$id,...$this->values($datos)]);
+        $this->id_titulo=$this->identifier($datos,'id_titulo',6);
+        $this->query('INSERT INTO titulos (id_titulo,titulo,tipo,id_pub,precio,avance,total_ventas,notas,fecha_pub,contrato) VALUES (?,?,?,?,?,?,?,?,?,?)',[$this->id_titulo,...$this->values($datos)]);
     }
     public function update(string $id,array $datos): void { $this->query('UPDATE titulos SET titulo=?,tipo=?,id_pub=?,precio=?,avance=?,total_ventas=?,notas=?,fecha_pub=?,contrato=? WHERE id_titulo=?',[...$this->values($datos),$id]); }
     public function delete(string $id): void { $this->query('DELETE FROM titulos WHERE id_titulo = ?',[$id]); }

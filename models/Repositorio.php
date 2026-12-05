@@ -7,6 +7,30 @@ abstract class Repositorio {
         $stmt->execute($params);
         return $stmt;
     }
+    /** Paginación con SQL definido por el modelo; los valores nunca forman parte del SQL. */
+    protected function paginate(string $from, string $order, array $conditions, array $params, int $page, int $size, string $columns='*'): array {
+        $where=$conditions?' WHERE '.implode(' AND ',$conditions):'';
+        $total=(int)$this->query('SELECT COUNT(*) FROM '.$from.$where,$params)->fetchColumn();
+        $size=max(1,min(50,$size));
+        $pages=max(1,(int)ceil($total/$size));
+        $page=max(1,min($pages,$page));
+        $stmt=$this->db->prepare('SELECT '.$columns.' FROM '.$from.$where.' ORDER BY '.$order.' LIMIT ? OFFSET ?');
+        foreach($params as $i=>$value) $stmt->bindValue($i+1,$value,PDO::PARAM_STR);
+        $stmt->bindValue(count($params)+1,$size,PDO::PARAM_INT);
+        $stmt->bindValue(count($params)+2,($page-1)*$size,PDO::PARAM_INT);
+        $stmt->execute();
+        return ['rows'=>$stmt->fetchAll(),'total'=>$total,'page'=>$page,'pages'=>$pages,'size'=>$size];
+    }
+    protected function identifier(array $data,string $key,int $max): string {
+        $value=$this->text($data,$key,$max,true);
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/D',$value)) throw new InvalidArgumentException('El código debe contener letras, números, guiones o guiones bajos.');
+        return $value;
+    }
+    protected function region(array $data,string $key,int $length): string {
+        $value=$this->text($data,$key,$length);
+        if ($value!==null && !preg_match('/^[A-Za-z]{'.$length.'}$/D',$value)) throw new InvalidArgumentException('El campo '.$key.' debe contener '.$length.' letras.');
+        return strtoupper($value??'');
+    }
     abstract public function getAll(): array;
     abstract public function getById(string $id): ?array;
     abstract public function create(array $datos): void;

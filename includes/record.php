@@ -2,7 +2,7 @@
 $root='../../'; requireAdmin($root); header('Cache-Control: no-store'); $data=[]; $error=null; $id=null;
 $pageTitle=ucfirst($action).' '.$singular;
 if ($action !== 'crear') {
-    $id=idFromRequest(); $data=$model->getById($id);
+    $id=idFromRequest($section==='tiendas'?4:6); $data=$model->getById($id);
     if (!$data) { http_response_code(404); exit('Registro no encontrado.'); }
 }
 if (isPost()) {

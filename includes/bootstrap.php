@@ -30,11 +30,21 @@ function verifyCsrf(): void {
 }
 function isPost(): bool { return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'; }
 function go(string $message): never { $_SESSION['flash']=$message; header('Location: index.php',true,303); exit; }
-function idFromRequest(): string {
+function idFromRequest(int $max = 6): string {
     $id = $_GET['id'] ?? '';
-    if (!is_string($id) || trim($id)==='' || strlen($id)>48) { http_response_code(400); exit('Identificador inválido.'); }
+    if (!is_string($id) || strlen($id)>$max || !preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/D',$id)) { http_response_code(400); exit('Identificador inválido.'); }
     return $id;
 }
+function filterText(string $key,int $max=60): string {
+    $value=$_GET[$key]??'';
+    if (!is_string($value) || strlen($value)>$max*4 || preg_match('//u',$value)!==1 || preg_match_all('/./us',$value)>$max) { http_response_code(400); exit('Filtro inválido.'); }
+    return trim($value);
+}
+function pageFromRequest(): int {
+    $p=$_GET['page']??'1';
+    return is_string($p)&&ctype_digit($p)?max(1,min(1000000,(int)$p)):1;
+}
+function formatPrice(mixed $value): string { return $value===null?'—':number_format((float)$value,2,'.',','); }
 function friendlyError(PDOException $ex): string {
     error_log($ex->getMessage());
     return (string)$ex->getCode() === '23000' ? 'No se pudo guardar o eliminar: identificador duplicado o registro relacionado.' : 'No se pudo completar la operación en la base de datos.';

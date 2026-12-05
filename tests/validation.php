@@ -33,4 +33,8 @@ $last=end($db->calls)[1]; check($last[4]===null && $last[5]===null && $last[6]==
 invalid(fn()=>$t->create(array_replace($store,['id_tienda'=>'12345'])),'Tienda: ID máximo 4');
 invalid(fn()=>$b->create(array_replace($book,['id_titulo'=>'1234567'])),'Título: ID máximo 6');
 $db->hasPublisher=false;invalid(fn()=>$b->create($book),'Título: editorial inexistente');
+invalid(fn()=>$t->create(array_replace($store,['id_tienda'=>'A B'])),'Tienda: código inválido');
+invalid(fn()=>$t->create(array_replace($store,['estado'=>'A'])),'Tienda: estado de dos letras');
+invalid(fn()=>$t->create(array_replace($store,['pais'=>'123'])),'Tienda: país de tres letras');
+invalid(fn()=>$b->create(array_replace($book,['id_titulo'=>'L/T'])),'Título: código inválido');
 echo "Pruebas con doble PDO; no equivalen a pruebas MySQL.\n";

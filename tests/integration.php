@@ -9,14 +9,18 @@ function expect(bool $ok,string $label):void {if(!$ok)throw new RuntimeException
 if ($t->getById($id) || $b->getById($id)) throw new RuntimeException('ID de prueba ocupado; ejecutar de nuevo.');
 try {
  $publishers=$b->getEditoriales(); expect(count($publishers)>0,'Editoriales existentes');
+ $p=$t->getPage('', '', 999, 2); expect($p['page']===$p['pages'] && count($p['rows'])<=2,'Paginación de tiendas');
+ $p=$b->getPage('', $publishers[0]['id_pub'], '',1,2); expect(count($p['rows'])<=2 && $p['total']>=count($p['rows']),'Filtro editorial y paginación');
  $store=['id_tienda'=>$id,'nombre_tienda'=>'Prueba CRUD','ciudad'=>'Santo Domingo'];
  $t->create($store); $storeCreated=true; expect($t->getById($id)['nombre_tienda']==='Prueba CRUD','Crear y consultar tienda');
  expect(in_array($id,array_column($t->getAll(),'id_tienda'),true),'Listar tienda');
+ expect(in_array($id,array_column($t->getPage($id,'Santo Domingo')['rows'],'id_tienda'),true),'Búsqueda y filtro de tienda');
  $t->update($id,array_replace($store,['nombre_tienda'=>'Actualizada'])); expect($t->getById($id)['nombre_tienda']==='Actualizada','Editar tienda');
  $t->delete($id); $storeCreated=false; expect($t->getById($id)===null,'Eliminar tienda');
  $book=['id_titulo'=>$id,'titulo'=>'Prueba libro','tipo'=>'Historia','id_pub'=>$publishers[0]['id_pub'],'precio'=>'12.50','fecha_pub'=>'2026-01-10T12:19:59','contrato'=>'1'];
  $b->create($book); $bookCreated=true;expect($b->getById($id)['titulo']==='Prueba libro','Crear y consultar título');
  expect(in_array($id,array_column($b->getAll(),'id_titulo'),true),'Listar título');
+ expect(in_array($id,array_column($b->getPage($id,$publishers[0]['id_pub'],'Historia')['rows'],'id_titulo'),true),'Búsqueda y filtros de título');
  $b->update($id,array_replace($book,['precio'=>'15.75']));expect((float)$b->getById($id)['precio']===15.75,'Editar título');
  $b->delete($id); $bookCreated=false;expect($b->getById($id)===null,'Eliminar título');
 } finally {if($bookCreated)$b->delete($id); if($storeCreated)$t->delete($id);}
