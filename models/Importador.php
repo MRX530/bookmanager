@@ -59,13 +59,14 @@ final class Importador {
     }
     public static function execute(PDO $db,string $entity,array $rows): array {
         $model=self::model($db,$entity);$activity=new Activity($db);$out=[];
+        if(!$activity->available())throw new RecordConflict('Instala bm-extension.sql antes de importar registros.');
         foreach($rows as $i=>$row){
             $id=$row[self::COLUMNS[$entity][0]];
             try{
                 if($model->getById($id))throw new InvalidArgumentException('Código existente; no se sobrescribe.');
                 $activity->run($entity,'create',$id,null,fn()=>$model->create($row));
                 $out[]=['id'=>$id,'ok'=>true,'message'=>'Creado'];
-            }catch(InvalidArgumentException $ex){$out[]=['id'=>$id,'ok'=>false,'message'=>$ex->getMessage()];}
+            }catch(InvalidArgumentException|RecordConflict $ex){$out[]=['id'=>$id,'ok'=>false,'message'=>$ex->getMessage()];}
              catch(PDOException $ex){error_log($ex->getMessage());$out[]=['id'=>$id,'ok'=>false,'message'=>'No se pudo insertar el registro.'];}
         }
         return $out;

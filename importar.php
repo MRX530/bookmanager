@@ -30,7 +30,8 @@ if(isPost()){
             if(!is_array($batch)||!is_string($nonce)||!hash_equals($batch['nonce'],$nonce)||time()-$batch['time']>600)throw new InvalidArgumentException('La vista previa expiró o no es válida. Carga el archivo nuevamente.');
             $entity=$batch['entity'];$results=Importador::execute(connection(),$entity,$batch['rows']);
         }else throw new InvalidArgumentException('Operación inválida.');
-    }catch(InvalidArgumentException $ex){$error=$ex->getMessage();http_response_code(422);}
+    }catch(RecordConflict $ex){$error=$ex->getMessage();http_response_code(409);}
+     catch(InvalidArgumentException $ex){$error=$ex->getMessage();http_response_code(422);}
 }
 require __DIR__.'/includes/header.php'; ?>
 <div class="pagehead"><div><div class="eyebrow">Administración</div><h1>Importar registros CSV</h1><p class="sub">Altas masivas de hasta 100 registros. No actualiza ni elimina datos existentes.</p></div></div>

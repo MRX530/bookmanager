@@ -5,7 +5,7 @@ Proyecto académico individual: gestión de librería con PHP 8.1+, PDO MySQL y 
 
 ## Instalar localmente (XAMPP)
 1. Iniciar Apache y MySQL. Copiar la carpeta `bookmanager` a `htdocs`.
-2. Crear una base vacía `dblibreria` desde phpMyAdmin. Importar `database/dblibreria.sql` (7 tiendas, 18 títulos y 3 editoriales).
+2. Crear una base vacía `dblibreria` desde phpMyAdmin. Importar `database/dblibreria.sql` (7 tiendas, 18 títulos y 3 editoriales), después `database/bm-extension.sql` (obligatorio para las escrituras).
 3. Copiar `config/database.example.php` a `config/database.local.php` y colocar las credenciales locales. Para XAMPP típico se usa root sin contraseña.
 4. Abrir `http://localhost/bookmanager/`. Para PHP CLI: `php -S 127.0.0.1:8000` desde la raíz del proyecto (solo en desarrollo, requiere pdo_mysql).
 
@@ -20,12 +20,12 @@ Introduce una contraseña exclusiva del portal y pega únicamente el hash genera
 
 ## Funciones adicionales
 - Listados móviles en tarjetas con etiquetas por campo, navegación compacta y ordenación por selector; se conservan todas las acciones.
-- Control de versiones de formularios y bloqueo compartido de escrituras; las sesiones se invalidan al cambiar el hash administrativo. Instala la extensión SQL para detectar también la reutilización de un código con datos idénticos. Los cambios directos desde phpMyAdmin no participan del bloqueo de la aplicación.
+- Control de versiones de formularios y bloqueo compartido de escrituras; las sesiones se invalidan al cambiar el hash administrativo. La extensión SQL es obligatoria para las escrituras y permite detectar incluso la reutilización de un código con datos idénticos. Los cambios directos desde phpMyAdmin no participan del bloqueo de la aplicación.
 - Filtros avanzados de títulos (precio, fecha, contrato), duplicación con código nuevo y exportación que conserva filtros.
 - Confirmaciones modales con alternativa sin JavaScript, avisos descartables, navegación desde las categorías y atajo Ctrl/Cmd+K.
 - Limitación de intentos entre sesiones mediante la extensión SQL; si no se instala, se conserva el bloqueo por sesión.
 - Importación CSV de altas (plantillas por entidad, vista previa, 100 filas y 64 KB por lote, sin sobrescribir registros; resultados individuales).
-- Historial y papelera opcionales: importar `database/bm-extension.sql` en la base existente (sin modificar tablas originales). Los registros borrados después de instalar esta extensión pueden recuperarse si conservan un código disponible y cumplen validaciones. MyISAM no permite atomicidad con el historial; revisar eventos pendientes.
+- Historial y papelera: importar `database/bm-extension.sql` en la base existente (sin modificar tablas originales). Los registros borrados después de instalar esta extensión pueden recuperarse si conservan un código disponible y cumplen validaciones. MyISAM no permite atomicidad con el historial; revisar eventos pendientes.
 - Respaldo JSON administrativo del catálogo; para una copia completa usar phpMyAdmin.
 - Reportes imprimibles con guardado PDF del navegador y exportación CSV compatible con Excel.
 - Archivo histórico administrativo: CRUD de autores con protección de relaciones, biografías, relaciones con títulos, órdenes y detalles, descuentos y derechos. Si faltan tablas, muestra un estado informativo. No modifica ventas históricas.

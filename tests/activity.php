@@ -20,6 +20,6 @@ try {
  try{$a->restore($event);throw new RuntimeException('Sobrescritura permitida');}catch(InvalidArgumentException $ex){activityExpect(true,'Protección de código ocupado');}
  $t->delete($id);$a->restore($event);
  activityExpect($t->getById($id)['nombre_tienda']==='Tienda recuperación','Recuperación real');
- activityExpect(count($a->recent(true))===0,'Registro recuperado sale de papelera');
+ activityExpect(count(array_filter($a->recent(true),fn($row)=>$row['record_id']===$id&&$row['entity']==='tiendas'))===0,'Registro recuperado sale de papelera');
  try{$a->restore($event);throw new RuntimeException('Evento recuperado dos veces');}catch(InvalidArgumentException $ex){activityExpect(true,'No recuperar dos veces');}
 } finally {if($t->getById($id))$t->delete($id);}

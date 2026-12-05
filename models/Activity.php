@@ -52,9 +52,11 @@ final class Activity {
         $this->idKey($entity);
         if(!in_array($operation,['create','update','delete','restore'],true))throw new InvalidArgumentException('Operación no soportada.');
         $this->synchronized(function()use($entity,$operation,$id,$snapshot,$change){
-            if(!$this->available()){$change();return;}
+            if(!$this->available())throw new RecordConflict('Importa database/bm-extension.sql antes de modificar datos.');
+            $id=trim($id);
+            if(!preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]{0,10}$/D',$id))$id='?';
             $json=$snapshot===null?null:json_encode($snapshot,JSON_THROW_ON_ERROR|JSON_UNESCAPED_UNICODE);
-            $this->query('INSERT INTO bm_activity (entity,operation,record_id,snapshot,status) VALUES (?,?,?,?,?)',[$entity,$operation,trim($id),$json,'pending']);
+            $this->query('INSERT INTO bm_activity (entity,operation,record_id,snapshot,status) VALUES (?,?,?,?,?)',[$entity,$operation,$id,$json,'pending']);
             $event=$this->db->lastInsertId();
             try{$change();}
             catch(Throwable $ex){

@@ -50,11 +50,11 @@ jobs:
           php -S 127.0.0.1:8080 >test-artifacts/php-server.log 2>&1 &
           SERVER_PID=$!
           trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          mysql -h 127.0.0.1 -u root -ptest-password dblibreria < database/bm-extension.sql
           python tests/browser.py
           mysql -h 127.0.0.1 -u root -ptest-password dblibreria < tests/archive-fixture.sql
           php tests/archive.php
           python tests/archive_browser.py
-          mysql -h 127.0.0.1 -u root -ptest-password dblibreria < database/bm-extension.sql
           php tests/activity.php
           php tests/import.php
           php tests/login_rate.php

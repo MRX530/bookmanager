@@ -2,7 +2,7 @@
 1. Exporta una copia SQL completa de la base de datos desde phpMyAdmin y guarda una copia de htdocs.
 2. Conserva htdocs/config/database.local.php (credenciales actuales). No lo sobrescribas ni lo compartas.
 3. Extrae BookManager-deploy.zip y copia el CONTENIDO de su carpeta htdocs dentro del htdocs del dominio; reemplaza archivos de la aplicación. No crees htdocs/htdocs.
-4. Importa únicamente migracion/bm-extension.sql en la base de datos EXISTENTE (crea bm_activity y bm_login_rate si faltan). NO reimportes dblibreria.sql ni el SQL original completo sobre tablas existentes.
+4. **Obligatorio para habilitar las escrituras:** importa únicamente migracion/bm-extension.sql en la base de datos EXISTENTE (crea bm_activity y bm_login_rate si faltan). NO reimportes dblibreria.sql ni el SQL original completo sobre tablas existentes.
 5. Configura una contraseña administrativa independiente de MySQL. En un equipo con PHP, ejecuta:
    
    ```sh

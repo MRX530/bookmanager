@@ -1,5 +1,6 @@
 <?php
 $root='../../'; requireAdmin($root); header('Cache-Control: no-store'); $data=[]; $error=null; $id=null; $version=''; $conflict=false; $activity=new Activity(connection());
+if(!$activity->available()){http_response_code(409);exit('Importa database/bm-extension.sql en la base existente antes de modificar registros.');}
 $pageTitle=ucfirst($action).' '.$singular;
 if ($action !== 'crear') {
     $id=idFromRequest($section==='titulos'?6:4); try { [$data,$version]=$activity->capture($model,$section,$id); }
