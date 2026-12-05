@@ -3,14 +3,17 @@ declare(strict_types=1);
 function catalogUrl(array $filters,int $page=1,string $path='index.php'): string {
     return $path.'?'.http_build_query(array_merge($filters,['page'=>$page]));
 }
-function catalogFilters(array $filters,array $options): void { ?>
-<form method="get" class="row g-2 align-items-end mb-3 catalog-toolbar"><input type="hidden" name="sort" value="<?=e($filters['sort'])?>"><input type="hidden" name="dir" value="<?=e($filters['dir'])?>">
+function catalogFilters(array $filters,array $options,string $section='tiendas'): void {
+$sorts=match($section){'titulos'=>['name'=>'Título','code'=>'Código','type'=>'Tipo','publisher'=>'Editorial','price'=>'Precio','sales'=>'Ventas'],'editoriales'=>['name'=>'Editorial','code'=>'Código','city'=>'Ciudad','state'=>'Estado'],default=>['name'=>'Nombre','code'=>'Código','city'=>'Ciudad','country'=>'País']}; ?>
+<form method="get" class="row g-2 align-items-end mb-3 catalog-toolbar">
 <div class="col-md-4"><label for="q" class="form-label">Buscar por código o nombre</label><input class="form-control" id="q" name="q" maxlength="60" value="<?=e($filters['q'])?>" placeholder="Buscar…"></div>
 <?php foreach($options as $key=>$opt): ?>
 <div class="col-md-3"><label class="form-label" for="<?=e($key)?>"><?=e($opt['label'])?></label><select class="form-select" id="<?=e($key)?>" name="<?=e($key)?>"><option value="">Todos</option>
 <?php foreach($opt['values'] as $value=>$label): ?><option value="<?=e($value)?>" <?=(string)$value===($filters[$key]??'')?'selected':''?>><?=e($label)?></option><?php endforeach; ?></select></div>
 <?php endforeach; ?>
 <div class="col-auto"><label class="form-label" for="size">Por página</label><select name="size" id="size" class="form-select"><?php foreach([10,25,50] as $size): ?><option value="<?=$size?>" <?=$size===$filters['size']?'selected':''?>><?=$size?></option><?php endforeach; ?></select></div>
+<div class="col-6 col-md-auto"><label class="form-label" for="sort">Ordenar por</label><select id="sort" name="sort" class="form-select"><?php foreach($sorts as $key=>$label): ?><option value="<?=e($key)?>" <?=$filters['sort']===$key?'selected':''?>><?=e($label)?></option><?php endforeach; ?></select></div>
+<div class="col-6 col-md-auto"><label class="form-label" for="dir">Dirección</label><select id="dir" name="dir" class="form-select"><option value="asc" <?=$filters['dir']==='asc'?'selected':''?>>Ascendente</option><option value="desc" <?=$filters['dir']==='desc'?'selected':''?>>Descendente</option></select></div>
 <?php if(isset($filters['contract'])): ?>
 <div class="col-12"><details class="advanced-filters" <?=implode('',array_intersect_key($filters,array_flip(['min_price','max_price','from','to','contract'])))!==''?'open':''?>><summary>Filtros avanzados</summary><div class="row g-2 mt-1">
 <div class="col-sm-6 col-lg-2"><label class="form-label" for="min_price">Precio mínimo</label><input class="form-control" type="number" name="min_price" id="min_price" min="0" step=".01" max="99999999.99" value="<?=e($filters['min_price'])?>"></div>

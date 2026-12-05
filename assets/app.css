@@ -143,3 +143,34 @@ h2.h5{font-size:16px;font-weight:650;color:var(--ink)}
 @media print{.flash-message,.bm-dialog{display:none!important}}
 
 .advanced-filters{border:1px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--subtle)}.advanced-filters summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink)}.contract-active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+
+/* QA-07: mismos registros y acciones, tarjetas legibles en pantallas estrechas. */
+.record-list .responsive-records{min-width:680px}
+.record-list .responsive-records td:nth-child(2){min-width:170px;overflow-wrap:break-word;word-break:normal}
+.catalog-table:not(.record-list) table{min-width:620px}
+@media screen and (max-width:760px){
+    .sidebar{padding:10px 15px;gap:8px}
+    .sidebar .nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;max-height:45vh;overflow-y:auto}
+    .sidebar-collapsed .sidebar .nav{display:none!important}
+    .sidebar .nav-link{min-height:40px;min-width:0;white-space:normal;padding:8px}
+    .sidebar .nav-link span{overflow-wrap:break-word}
+    .topbar{padding:9px 15px;gap:7px}
+    .record-list{max-height:none;overflow:visible;min-width:0}
+    .record-list .responsive-records{display:block;min-width:0;width:100%;margin:0!important}
+    .record-list .responsive-records thead{display:none}
+    .record-list .responsive-records tbody{display:grid;gap:12px}
+    .record-list .responsive-records tr{display:block;border:1px solid var(--line);border-radius:6px;padding:9px 12px;background:var(--surface);min-width:0}
+    .record-list .responsive-records td{display:grid;grid-template-columns:minmax(76px,34%) minmax(0,1fr);gap:8px;width:100%;min-width:0!important;white-space:normal!important;word-break:normal;overflow-wrap:break-word;padding:6px 0;border:0;box-shadow:none;background:transparent;font-size:13px;color:var(--ink);align-items:start}
+    .record-list .responsive-records td::before{content:attr(data-label);font-size:11px;color:var(--muted);font-weight:600;line-height:1.5}
+    .record-list .responsive-records td:nth-child(2){display:block;font-size:15px;font-weight:650;padding:5px 0 10px;border-bottom:1px solid var(--line)}
+    .record-list .responsive-records td:nth-child(2)::before{display:block;margin-bottom:3px}
+    .record-list .responsive-records td:first-child{font-variant-numeric:tabular-nums}
+    .record-list .responsive-records .category-label{white-space:normal;width:fit-content;max-width:100%}
+    .record-list .responsive-records .actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+    .record-list .responsive-records .actions::before{flex-basis:100%}
+    .record-list .responsive-records .actions .btn{margin:0;min-height:36px;display:inline-flex;align-items:center}
+    .record-list .responsive-records .empty{display:block;text-align:center}
+    .record-list .responsive-records .empty::before{display:none}
+    .print-report .table{min-width:620px}
+}
+@media print{.record-list .responsive-records{min-width:0}.print-report .table{min-width:0}}

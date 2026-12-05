@@ -5,7 +5,8 @@ requireAdmin('');header('Cache-Control: no-store');
 $root='';$section='archivo';$model=new Autor(connection());$action=$_GET['action']??'crear';
 if(!is_string($action)||!in_array($action,['crear','editar','eliminar'],true)){http_response_code(400);exit('Operación inválida.');}
 if(!$model->available()){http_response_code(409);exit('La tabla autores no está instalada.');}
-$activity=new Activity(connection());$id=$action==='crear'?null:idFromRequest(11);[$data,$version]=$id===null?[[],'']:$activity->capture($model,'autores',$id);
+$activity=new Activity(connection());$id=$action==='crear'?null:idFromRequest(11);try { [$data,$version]=$id===null?[[],'']:$activity->capture($model,'autores',$id); }
+catch(RecordConflict $ex){http_response_code(409);exit(e($ex->getMessage()));}
 if($data===null){http_response_code(isPost()?409:404);exit('Autor no encontrado.');}
 $error=null;$conflict=false;$pageTitle=ucfirst($action).' autor';
 if(isPost()){

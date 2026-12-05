@@ -2,7 +2,8 @@
 $root='../../'; requireAdmin($root); header('Cache-Control: no-store'); $data=[]; $error=null; $id=null; $version=''; $conflict=false; $activity=new Activity(connection());
 $pageTitle=ucfirst($action).' '.$singular;
 if ($action !== 'crear') {
-    $id=idFromRequest($section==='titulos'?6:4); [$data,$version]=$activity->capture($model,$section,$id);
+    $id=idFromRequest($section==='titulos'?6:4); try { [$data,$version]=$activity->capture($model,$section,$id); }
+    catch(RecordConflict $ex){http_response_code(409);exit(e($ex->getMessage()));}
     if (!$data) { http_response_code(isPost()?409:404); exit('Registro no encontrado.'); }
 }
 if($action==='crear'&&!isPost()&&isset($_GET['copy'])){
